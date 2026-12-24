@@ -1,31 +1,64 @@
 # Shareware Shelf
 
-[Search the Tucows collection](https://coolcode.ca/sharewareshelf/) · [Data edition](web/data/2026-12-24.json)
+[Search the Tucows collection](https://coolcode.ca/sharewareshelf/) · [Original data edition](web/data/2026-12-24.json) · [Named file sizes](web/data/files-2026-12-24.json)
 
 <!-- coolcode:guide -->
-Try the 2000s PC setup to queue Winamp, Netscape, ICQ Pro and WinZip. Change the modem speed to recalculate the entire queue. Search for MSN Messenger and switch between original packages. The timer excludes thumbnails and other archive extras.
+Try a five-minute limit at 53.2 kbps and 90% efficiency. The line can move 1,795,500 bytes. Compare the titles that fit with the longer downloads, then put Winamp, Netscape, ICQ Pro and WinZip in the queue to see the time for all four.
 <!-- /coolcode:guide -->
 
 ## Source and scope
 
 The [Internet Archive](https://archive.org/details/tucows) software collection includes shareware, freeware, themes and other files. Our 2026-12-24 metadata edition contains 32,312 distinct records matching [the search](https://archive.org/advancedsearch.php?q=collection%3Atucows%20AND%20mediatype%3Asoftware&rows=0&output=json). The index stores [identifier, title, archive date or empty, subject tags]. Tags omit generic software, downloads and redundant Palm download labels. Item dates may refer to a different edition than the selected file. Search and queue calculations run in your browser. If you elect to look up a missing size, archive.org receives a request for that item’s public file list. No cookies, search terms, page referrer or queue contents are sent in that request. External links open the item and metadata at the archive. We do not redistribute software, descriptions or images.
 
-Inspect the selected original in the metadata file list using the filename shown. The [size supplement](web/data/files-2026-12-24.json) adds original packages by filename and integer byte count. Choose one where multiple packages exist. This can include different platforms or versions. The inclusion rule is based on source metadata and file extensions, without checking binary contents. Photos, administrative files, derivatives and unknown formats are excluded. Only top-level files are eligible. For instance, the directory inside tucows_10852_Lotto3a includes other items that should never count as variants of Lotto3a. The total size of an archive item is never used. An installer can require further transfers. The model divides bits by nominal line rate times chosen efficiency, rounded up to whole seconds. No connection time or compression is assumed.
+Inspect the selected original in the metadata file list using the filename shown. The [size supplement](web/data/files-2026-12-24.json) adds original packages by filename and integer byte count. Choose one where multiple packages exist. This can include different platforms or versions. The inclusion rule is based on source metadata and file extensions, without checking binary contents. The timer excludes preview images, administrative files, derivatives and unknown formats. A small set of atypical packages is matched by reviewed filename and byte count with operating system evidence. In the Tekken startup screen record, tekken.bmp has the Win 98 system tag and tekken.jpg is explicitly marked as its screenshot. Only the named 129,078-byte bitmap qualifies for the timer. Only top-level files are eligible. For instance, the directory inside tucows_10852_Lotto3a includes other items that should never count as variants of Lotto3a. The total size of an archive item is never used. An installer can require further transfers. The model divides bits by nominal line rate times chosen efficiency, rounded up to whole seconds. No connection time or compression is assumed.
 
-## Adding sizes to the existing catalogue
+## Size audit · 24 December 2026
 
-The original edition contains the first 39 manually checked records. Its supplement is keyed by the same archive identifiers, including the 39 so they can be checked for conflicts. “Unmatched” means no recognized package passed the filters on that check. Additional files can be picked up with a new check. This selection favours historic Internet clients, utilities, games and early records. Do not infer average file sizes for the collection from it.
+We checked the [Internet Archive file list](https://archive.org/metadata/tucows_193563_Winamp) for every one of the 32,312 identifiers in the catalogue. The initial 39 manual picks remain in the original edition. The supplement includes them and separately accounts for other eligible packages, original images and gaps.
+
+| Archive result | Titles | Named files |
+| --- | ---: | ---: |
+| At least one recognized package | 30,181 | 31,024 |
+| Original image with no recognized package | 2,122 | 2,123 |
+| Neither type of file | 9 | 0 |
+
+The timer covers 93.40% of titles. 779 have multiple packages. The image-only entries can include screenshots or wallpaper. The file name and byte count are shown without a program time. The remaining items do not have an eligible original. The No file size filter links those records back to the publisher for another look. Byte counts describe what was archived. A small file may be a web installer, a stub or an incomplete capture. Nothing has been executed or checked for usability.
+
+In [the supplement](web/data/files-2026-12-24.json), files and previews map archive identifiers to lists of [filename, bytes] pairs. The unmatched array contains every checked identifier without a recognized package, including all previews. Count the union of the files keys and unmatched once. An absent key in both means it has yet to be checked. Live lookups affect the tab only.
+
+## The five-minute call
+
+[Open the example](https://coolcode.ca/sharewareshelf/#minutes=5&speed=53.2&eff=90&edition=2026-12-24). The count uses one package per timed record. Start with the manually selected file when present or the first eligible filename in JavaScript string order. Selecting another variant updates the calculation. At 53.2 kbps and 90% efficiency, floor(300 × 53,200 × 0.9 ÷ 8) gives 1,795,500 bytes. In this edition 20,869 of 30,181 timed titles fit individually in five minutes and 10,523 fit in one minute. The chart is cumulative. The archive date, query and subject set the comparison group. The coverage menu narrows the results list only. The CSV exports the listed timed records, the chosen original and an archive link. The time limit link saves the search, filters, archived variant choices and line settings. It omits the queue and private custom size.
+
+## One contradictory label
+
+[HandyShopper](https://coolcode.ca/sharewareshelf/#item=tucows_34374_HandyShopper&edition=2026-12-24) has a [file list](https://archive.org/metadata/tucows_34374_HandyShopper/files) that labels an 89,019-byte ZIP as an item image and a screenshot. The Palm 4.0 tag and the file count of three prompted a second check. The [public member list](https://archive.org/download/tucows_34374_HandyShopper/handyshopper.zip/) shows HandyShop2.prc, faq.txt and readme.txt. We use the ZIP size and do not add its uncompressed members. The exception requires that exact archive identifier, file name and byte count.
+
+## Inside the folders
+
+[Open the Psion Pong example](https://coolcode.ca/sharewareshelf/#folders=tucows_10852_Lotto3a&inside=Pong&edition=2026-12-24) and compare the [Lotto3a file list](https://archive.org/metadata/tucows_10852_Lotto3a/files). Its top-level software is lotto207.zip. The nested path tucows_10790_Psion_Pong/psionpong.zip belongs to another folder and has its own 4,843-byte entry.
+
+The [folder index](web/data/folders-2026-12-24.json) lists 1,038 recognized packages in 1,032 folders across 21 enclosing records. We count paths, not distinct applications. 0 folder identifiers match a top-level identifier in this edition. A folder must have a Tucows-style name, its own matching _files.xml and _meta.xml entries, and a qualifying package. The index stores the enclosing archive ID, folder name and named sizes. No folder is promoted to an independent record. Each link goes to the enclosing file list. The archive does not say why the files are grouped this way.
+
+## Recheck file lists
+
+The collector requests metadata only. It skips local cache hits, pauses between requests and stops on HTTP errors. Repeating a command resumes from the same cache. The default collects up to the requested number of yet-unchecked records. To revisit misses, use a new empty cache. Use --recheck-all for a complete fresh audit. Collect in batches and respect server limits.
 
 ```sh
-python3 scripts/collect_files.py /tmp/shelf-files --limit 100
-node scripts/file_index.mjs /tmp/shelf-files 2026-12-24
+python3 scripts/collect_files.py /tmp/shelf-revisit --recheck-unmatched --limit 100
+node scripts/file_index.mjs /tmp/shelf-revisit 2026-12-24
+python3 scripts/collect_files.py /tmp/shelf-audit --recheck-all --limit 100
+node scripts/file_index.mjs /tmp/shelf-audit 2026-12-24
+node scripts/folder_index.mjs /tmp/shelf-audit 2026-12-24
 ```
 
-The collector skips existing files and indexed records, requests metadata only, pauses between requests and stops on an HTTP error. Rerunning it resumes from the cache. Publish only the compact supplement. Run the tests below after each batch. Both the offline index and opt-in browser lookup use the same filter in web/model.mjs. The queue sums times rounded up to whole seconds for each named file. A repeated selection of the same item and file counts once. The preset link reconstructs its four packages. Custom queues are in memory only.
+The importer rejects unknown identifiers and any conflicting or lost size for a previously accepted package. The offline index and opt-in browser lookup apply the same eligibility rules. Keep raw responses outside the repository. Publish only the compact size supplement. Update the edition counts in this guide and the hub examples after each change. The original edition remains unchanged.
+
+The queue sums times rounded up to whole seconds for each named file. A repeated selection of the same item and file counts once. The preset link reconstructs its named packages. Custom queues are in memory only.
 
 ## Expand or customize
 
-Edit config/edition.json to add reviewed filenames, split prefixes beyond the 10,000-result limit, or update expected coverage after checking the full query. Give a changed edition a fresh ISO date and keep earlier JSON. Use a new cache for each edition. Add its date to web/data/settings.json, oldest first. That file also controls quick picks, labels, speeds and page size. The script downloads JSON metadata only.
+Edit config/edition.json to add reviewed filenames, split prefixes beyond the 10,000-result limit, or update expected coverage after checking the full query. Give a changed edition a fresh ISO date and keep earlier JSON. Use a new cache for each edition. Add its date to web/data/settings.json, oldest first. That file also controls quick picks, labels, speeds, time limits in minutes (1 to 1,440) and page size. The script downloads JSON metadata only.
 
 ```sh
 python3 scripts/catalogue.py /tmp/tucows-2026-12-24

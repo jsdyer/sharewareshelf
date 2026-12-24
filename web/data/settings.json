@@ -49,5 +49,16 @@
       "tucows_193861_MSN_Messenger",
       "tucows_193867_ICQ_Pro"
     ]
-  }
+  },
+  "budgets": [
+    1,
+    3,
+    5,
+    15,
+    30,
+    60
+  ],
+  "defaultMinutes": 5,
+  "folderPageSize": 6,
+  "folderExample": "tucows_10852_Lotto3a"
 }

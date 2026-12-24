@@ -1,7 +1,7 @@
 {
   "id": "sharewareshelf",
   "title": "Shareware Shelf",
-  "description": "Search the Tucows archive. Queue Winamp, Netscape and old favourites to see how long they tied up a dial-up line. Check original file sizes on demand.",
+  "description": "Search the Tucows archive, queue classic software and see which downloads could finish in five minutes on a dial-up modem.",
   "category": "media",
   "tags": [
     "Tucows",
@@ -14,7 +14,9 @@
     "software archive",
     "download queue",
     "modem",
-    "MSN Messenger"
+    "MSN Messenger",
+    "transfer time",
+    "file sizes"
   ],
   "icon": "package-open",
   "url": "/sharewareshelf/",
@@ -23,6 +25,6 @@
   "access": "browser",
   "data_info": {
     "mode": "reference",
-    "detail": "Tucows metadata and original package sizes from the Internet Archive. Optional file checks send the selected archive ID to archive.org."
+    "detail": "Original filenames and byte counts from Internet Archive metadata. Image sizes stay separate. Optional checks send only the selected archive ID to archive.org."
   }
 }

@@ -1,10 +1,11 @@
-import {index,search,seconds,duration,originals,queueTotals} from './model.mjs'
+import {folderBrowser} from './folders.mjs'
+import {index,search,seconds,duration,originals,previews,queueTotals,distribution,coverage,byteLimit,exportTimes} from './model.mjs'
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-CA')
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n}
 const get=async key=>{const r=await fetch('./data/'+key+'.json');if(!r.ok)throw Error(key);return r.json()}
 const fail=e=>{$('error').textContent='This snapshot could not load. Try reloading the page.';$('title').textContent='Catalogue unavailable';console.error(e)}
 let generation=0
-function setup(cfg,d,supplement){
+function setup(cfg,d,supplement,folders){
  const version=++generation
  const basket=[], unmatched=new Set(supplement.unmatched)
  const params=new URLSearchParams(location.hash.slice(1))
@@ -13,9 +14,11 @@ function setup(cfg,d,supplement){
  for(const r of records){
   r.files=supplement.files[r.id]|| (r.file?[r.file]:[])
   r.file=r.file||r.files[0]
+  r.defaultName=r.file?.[0]
+  r.previews=supplement.previews?.[r.id]||[]
   if(r.file)r.text+=' '+r.files.map(f=>f[0]).join(' ').toLowerCase()
  }
- let selected,matches,offset,request
+ let selected,matches,offset,request,group,stats,previousRate
  function choices(id,values,all){
   const node=$(id);node.replaceChildren()
   if(all)node.add(new Option(all,''))
@@ -25,6 +28,28 @@ function setup(cfg,d,supplement){
  choices('subject',cfg.subjects,'All subjects')
  choices('speed',cfg.rates)
  choices('batchSpeed',cfg.rates)
+ choices('budgetSpeed',cfg.rates)
+ $('budgetEff').replaceChildren(...Array.from(eff.options,o=>o.cloneNode(true)))
+ $('budgetSpeed').onchange=()=>{speed.value=$('budgetSpeed').value;dial()}
+ $('budgetEff').onchange=()=>{eff.value=$('budgetEff').value;dial()}
+ $('goBudget').onclick=e=>{e.preventDefault();$('budget').scrollIntoView({block:'start'})}
+ $('minutes').value=byteLimit(+params.get('minutes'),56,100)?+params.get('minutes'):cfg.defaultMinutes
+ $('minutes').oninput=apply
+ function browse(mode){
+  $('sized').value=mode;apply()
+  $('directory').scrollIntoView({block:'start'})
+ }
+ $('fits').onclick=()=>browse('fit')
+ $('long').onclick=()=>browse('long')
+ $('csv').onclick=()=>{
+  const link=el('a','')
+  link.download='shareware-shelf-'+d.edition+'.csv'
+  link.href=URL.createObjectURL(new Blob([exportTimes(matches,+speed.value,+eff.value)],{type:'text/csv;charset=utf-8'}))
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2500)
+ }
+ $('catalogueJSON').href='./data/'+d.edition+'.json'
+ $('filesJSON').href='./data/files-'+d.edition+'.json'
+ $('filesJSON').hidden=supplement.available===false
  $('batchSpeed').onchange=()=>{speed.value=$('batchSpeed').value;dial()}
  $('goQueue').onclick=e=>{e.preventDefault();$('batch').scrollIntoView({block:'start'})}
  $('showTimed').onclick=()=>{
@@ -35,12 +60,34 @@ function setup(cfg,d,supplement){
  const builtIn=new Set(timed.map(r=>r.id))
  $('showTimed').textContent='Browse '+fmt(timed.length)+' timed items ↓'
  $('coverage').textContent=d.edition+' · '+fmt(records.length)+' software items, including '+fmt(records.filter(x=>!x.date).length)+' without dates. Built-in times cover '+fmt(timed.reduce((n,r)=>n+r.files.length,0))+' files across '+fmt(timed.length)+' items.'
+ const pictured=records.filter(r=>!r.file&&r.previews.length)
+ const checked=timed.length+unmatched.size
+ $('coverage').textContent+=' File lists checked for '+fmt(checked)+' of '+fmt(records.length)+' items. Counts below describe this edition before any live checks.'
+ const audit=(count,label,mode)=>{
+  const button=el('button','')
+  button.append(el('strong',fmt(count)),el('span',label))
+  button.onclick=()=>{reset();browse(mode)}
+  button.disabled=!count
+  return button
+ }
+ $('audit').replaceChildren(audit(timed.length,'Timed titles','yes'),audit(pictured.length,'Image only','preview'),audit(records.length-timed.length-pictured.length,'No file size','missing'))
  function controls(){
   const r=selected
   $('variants').hidden=r.files.length<2
   $('variant').replaceChildren(...r.files.map(([name,bytes])=>new Option(name+' · '+fmt(bytes)+' bytes',name)))
   if(r.file)$('variant').value=r.file[0]
   $('filename').textContent=r.file?r.file[0]+' · '+fmt(r.file[1])+' bytes':unmatched.has(r.id)?'No supported original package found':'No built-in file size for this item'
+  $('handy').hidden=r.id!=='tucows_34374_HandyShopper'||r.file?.[0]!=='handyshopper.zip'
+  const imageOnly=!r.file&&r.previews.length>0
+  $('previewFiles').hidden=!imageOnly
+  $('previewFiles').replaceChildren()
+  if(imageOnly)$('previewFiles').append(el('b','Original image only · excluded from timer'),...r.previews.map(([name,n])=>el('div',name+' · '+fmt(n)+' bytes')))
+  const nests=folders?.folders?.[r.id]
+  $('childLink').hidden=!nests
+  if(nests){
+   $('childLink').textContent='Inspect '+fmt(nests.length)+' nested folders ↓'
+   $('childLink').href='#'+new URLSearchParams({folders:r.id,edition:d.edition,speed:speed.value,eff:eff.value})
+  }
   $('lookup').hidden=Boolean(r.file)
   $('check').disabled=false
   $('notice').textContent=r.file&&!builtIn.has(r.id)?'From Internet Archive just now. Shared links open this item without repeating the request.':''
@@ -58,16 +105,17 @@ function setup(cfg,d,supplement){
   try{
    const resp=await fetch($('meta').href+'/files',{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'})
    if(!resp.ok)throw Error('Archive unavailable')
-   const files=originals((await resp.json()).result)
+   const raw=(await resp.json()).result,files=originals(raw,r.id)
    if(!active())return
    if(!files.length){
-    unmatched.add(r.id);controls()
+    r.previews=previews(raw,r.id)
+    unmatched.add(r.id);controls();filter()
     $('notice').textContent='Pictures, previews and metadata are excluded. You can still enter a size.'
     return
    }
-   r.files=files;r.file=files.find(f=>f[0]===params.get('file'))||files[0]
+   r.previews=[];r.files=files;r.file=files.find(f=>f[0]===params.get('file'))||files[0]
    r.text+=' '+files.map(f=>f[0]).join(' ').toLowerCase()
-   input.value='';controls();dial();paginate()
+   input.value='';controls();dial();filter()
   }catch{
    if(active())$('notice').textContent='Could not read the file list. Try again, open the metadata link or enter a size.'
   }finally{clearTimeout(timer);if(active())$('check').disabled=false}
@@ -106,12 +154,20 @@ function setup(cfg,d,supplement){
  }
  $('preset').onclick=()=>preset('pc')
  $('buddies').onclick=()=>preset('im')
+ const drawFolders=folderBrowser(folders,byId,cfg,params,d.edition)
  function dial(){
+  drawFolders()
+  $('budgetSpeed').value=speed.value
+  $('budgetEff').value=eff.value
+  const key=speed.value+'-'+eff.value
+  if(group&&key!==previousRate){previousRate=key;apply()}
   const own=input.value!==''||input.validity.badInput
   const bytes=own?input.valueAsNumber:selected.file?.[1]
   const t=seconds(bytes,+speed.value,+eff.value)
+  if(!$('childLink').hidden)$('childLink').href='#'+new URLSearchParams({folders:selected.id,edition:d.edition,speed:speed.value,eff:eff.value})
   $('type').textContent=own?'Custom size':selected.file?'Selected file':'No verified size'
   $('time').textContent=duration(t)
+  $('stub').hidden=own||!bytes||bytes>=1024
   $('bits').textContent=t?fmt(bytes)+' bytes · '+fmt(+speed.value)+' kbps at '+eff.value+'%':own?'Enter 1 to 1 trillion whole bytes.':'Try your own size or choose a featured file.'
   const state=new URLSearchParams({item:selected.id,speed:speed.value,eff:eff.value,edition:d.edition})
   if(selected.files.length>1)state.set('file',selected.file[0])
@@ -144,7 +200,7 @@ function setup(cfg,d,supplement){
  function makeButton(r,brief){
   const b=el('button','');b.dataset.id=r.id;b.onclick=()=>select(r)
   if(brief)b.textContent=r.title
-  else b.append(el('span',r.title),el('small',r.year+(r.file?' · Timed · '+fmt(r.file[1])+' B':' · '+r.id.split('_')[1])))
+  else b.append(el('span',r.title),el('small',r.year+(r.file?' · Timed · '+fmt(r.file[1])+' B · '+duration(seconds(r.file[1],+speed.value,+eff.value)):r.previews.length?' · Image only':' · No size')))
   b.setAttribute('aria-pressed',String(r===selected))
   return b
  }
@@ -155,25 +211,77 @@ function setup(cfg,d,supplement){
   if(!matches.length)$('shelf').append(el('p','No items found. Try a broader name or clear the filters.'))
   $('prev').disabled=!offset;$('next').disabled=offset+size>=matches.length
   $('random').disabled=!matches.length
+  $('csv').disabled=!matches.some(r=>r.file)
   $('page').textContent=matches.length?fmt(offset+1)+'–'+fmt(Math.min(matches.length,offset+size)):'0'
  }
- function filter(){
-  matches=search(records,{query:$('q').value,year:$('year').value,subject:$('subject').value,sized:Boolean($('sized').value),order:$('sized').value})
-  $('total').textContent=fmt(matches.length)+' of '+fmt(records.length)+' items'
+ function apply(){
+  const minutes=$('minutes').valueAsNumber,mode=$('sized').value,rate=+speed.value,e=+eff.value
+  const limit=byteLimit(minutes,rate,e)
+  const fit=stats.count(limit),share=stats.n?100*fit/stats.n:0
+  $('minutes').setAttribute('aria-invalid',String(!limit))
+  $('fitCount').textContent=limit?fmt(fit)+' of '+fmt(stats.n):'Choose 1–1,440 minutes'
+  $('fraction').textContent=!limit?'Use a whole number.':stats.n?share.toFixed(1)+'% fit in '+minutes+(minutes===1?' minute':' minutes'):'No timed titles for these filters.'
+  $('meter').firstChild.style.width=share+'%'
+  $('limit').textContent=limit?fmt(limit)+' bytes per download at '+fmt(rate)+' kbps · '+e+'%':''
+  $('fits').disabled=!limit||!fit
+  $('long').disabled=!limit||stats.n===fit
+  $('typical').textContent=stats.n?'Median file size · '+fmt(stats.median)+' bytes':''
+  $('basis').textContent='One selected package per timed title. Search, year and subject change the chart. Coverage and sorting only affect the list. Each bar includes all shorter transfers. Shared settings include your search and filters. Live checks stay in this tab.'
+  const link=new URLSearchParams({minutes,speed:rate,eff:e,edition:d.edition})
+  for(const key of ['q','year','subject','sized'])if($(key).value)link.set(key,$(key).value)
+  for(const r of timed){
+   if(r.file[0]!==r.defaultName)link.append('variant',r.id+'/'+r.file[0])
+  }
+  $('budgetLink').hidden=!limit
+  $('budgetLink').href='#'+link
+  const focused=document.activeElement?.dataset.minutes
+  $('bands').replaceChildren(...cfg.budgets.map(m=>{
+   const count=stats.count(byteLimit(m,rate,e))
+   const btn=el('button',''),track=el('span',''),bar=el('i','')
+   btn.dataset.minutes=m
+   btn.setAttribute('aria-pressed',String(m===minutes))
+   bar.style.width=(stats.n?100*count/stats.n:0)+'%'
+   track.append(bar)
+   btn.append(el('span',m+' min'),track,el('b',fmt(count)))
+   btn.onclick=()=>{$('minutes').value=m;apply()}
+   return btn
+  }))
+  if(focused)$('bands').querySelector('[data-minutes="'+focused+'"]')?.focus({preventScroll:true})
+  matches=!limit&&['fit','long'].includes(mode)?[]:coverage(group,mode,limit)
+  $('total').textContent=fmt(matches.length)+' of '+fmt(records.length)+' items'+(['fit','long'].includes(mode)&&limit?' · '+(mode==='fit'?'up to ':'over ')+minutes+' min at '+fmt(rate)+' kbps · '+e+'%':'')
   offset=0;paginate()
+ }
+ function filter(){
+  group=search(records,{query:$('q').value,year:$('year').value,subject:$('subject').value})
+  stats=distribution(group)
+  apply()
  }
  function reset(){for(const id of ['sized','subject','year','q'])$(id).value='';filter()}
  $('random').onclick=()=>select(matches[Math.floor(Math.random()*matches.length)])
  $('reset').onclick=reset
- for(const id of ['sized','subject','year','q'])$(id).oninput=filter
+ for(const id of ['subject','year','q'])$(id).oninput=filter
+ $('sized').oninput=apply
  for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{offset+=step*size;paginate();$('shelf').scrollIntoView({block:'start'});$('shelf').firstChild.focus({preventScroll:true})}
  speed.onchange=eff.onchange=input.oninput=dial
+ for(const pair of params.getAll('variant')){
+  const [id,name]=pair.split('/')
+  const r=byId.get(id)
+  if(r?.files.length)r.file=r.files.find(f=>f[0]===name)||r.file
+ }
  const opened=byId.get(params.get('item'))
  if(opened&&params.has('file'))opened.file=opened.files.find(f=>f[0]===params.get('file'))||opened.file
  speed.value=cfg.rates.includes(+params.get('speed'))?+params.get('speed'):cfg.defaultRate
  eff.value=['65','80','90','100'].includes(params.get('eff'))?params.get('eff'):'100'
  select(byId.get(params.get('item'))||byId.get(cfg.featured[0])||records[0],false)
- reset()
+ if(params.has('minutes')){
+  for(const key of ['q','year','subject','sized']){
+   const node=$(key),value=params.get(key)||''
+   node.value=key==='q'?value.slice(0,160):[...node.options].some(o=>o.value===value)?value:''
+  }
+  filter()
+  $('budget').scrollIntoView({block:'start'})
+ }else reset()
+ if($('folders').open)$('folders').scrollIntoView({block:'start'})
  const key=params.get('queue')
  if(Object.hasOwn(cfg.queues,key)){
   preset(key);$('batch').scrollIntoView({block:'start'})
@@ -184,14 +292,14 @@ async function start(){
  for(const k of cfg.editions)menu.add(new Option(k,k))
  const open=async k=>{
   menu.value=k
-  const [d,extra]=await Promise.all([get(k),get('files-'+k).catch(()=>null)])
+  const [d,extra,folders]=await Promise.all([get(k),get('files-'+k).catch(()=>null),get('folders-'+k).catch(()=>null)])
   if(menu.value!==k)return
   const available=extra?.edition===k
   $('error').textContent=available?'':'The extra size index is unavailable. Featured picks and individual checks still work.'
-  setup(cfg,d,available?extra:{files:{},unmatched:[]})
+  setup(cfg,d,available?extra:{files:{},unmatched:[],available:false},folders)
  }
  const fromURL=()=>{const k=new URLSearchParams(location.hash.slice(1)).get('edition');open(cfg.editions.includes(k)?k:cfg.editions.at(-1)).catch(fail)}
  menu.onchange=()=>open(menu.value).catch(fail)
- window.addEventListener('hashchange',()=>{if(location.hash!=='#batch')fromURL()});fromURL()
+ window.addEventListener('hashchange',()=>{if(!['#batch','#budget','#directory'].includes(location.hash))fromURL()});fromURL()
 }
 start().catch(fail)
