@@ -19,13 +19,18 @@
 <p>Find an old favourite in the Internet Archive’s Tucows collection. Pick a modem and see how long a single file could tie up the phone line.</p>
 {{COMMITMENTS}}
 <div id="picks"></div>
+<div class="row" id="jumpRow"><button id="showTimed">Browse timed items ↓</button><a href="#batch" id="goQueue">Open download queue ↓</a></div>
 <section id="machine">
 <article>
 <div class="bar">01 &nbsp; Archive item <span aria-hidden="true">− □ ×</span></div>
 <div class="pad">
 <div class="disk" aria-hidden="true"><div></div></div>
 <h2 id="title">Reading catalogue…</h2><div id="date"></div>
-<div id="tags"></div><div id="filename"></div>
+<div id="tags"></div><label id="variants" hidden>Original package<select id="variant"></select></label>
+<div id="filename"></div>
+<div id="lookup"><button id="check">Check file sizes at Internet Archive</button>
+<p id="explain">Sends this item ID to archive.org. Your search stays here. Only file metadata is requested.</p></div>
+<p id="notice" role="status"></p>
 <div class="row"><a id="record">Item page ↗</a><a id="meta">File metadata ↗</a></div>
 <a id="link">Link to this item and speed</a>
 </div></article>
@@ -35,20 +40,31 @@
 <div class="row"><label>Speed in kbps<select id="speed"></select></label><label>Line efficiency<select id="eff"><option value="100">100% · ideal</option><option value="90">90%</option><option value="80">80%</option><option value="65">65%</option></select></label></div>
 <div id="display" aria-live="polite"><span id="type"></span><strong id="time">—</strong><small id="bits"></small></div>
 <div id="rates"></div>
+<button id="enqueue">+ Add file to queue</button>
 <details id="custom"><summary>Try a file size of your own</summary>
 <label>File size in bytes<input type="number" min="1" max="1000000000000" step="1" id="bytes" placeholder="e.g. 1440000"></label>
 <p>Clear the field to return to the selected item. Custom sizes stay off shared links.</p></details>
 </div></article></section>
 <p id="method">Choose any speed bar to recalculate. Estimates assume a steady transfer with no compression or setup time. Some files are small installers that fetched more data later.</p>
+<section id="batch">
+<div class="bar">03 &nbsp; Tie up the phone line <span aria-hidden="true">− □ ×</span></div>
+<div class="pad">
+<div class="row"><h2>Download queue</h2><div class="row"><button id="preset">Try a 2000s PC setup</button><button id="buddies">Try instant messaging</button></div></div>
+<p id="queueInfo">Add named files above. The PC setup adds Winamp, Netscape, ICQ Pro and WinZip. The messaging set adds AIM, MSN Messenger and ICQ Pro. This is a simulation. Nothing downloads.</p>
+<ol id="queue"></ol>
+<div class="row"><strong id="summary" role="status"></strong><button id="clear">Empty queue</button></div>
+<div class="row"><label>Queue speed in kbps<select id="batchSpeed"></select></label><a id="sharePreset" hidden>Link to this preset</a></div>
+<p id="queueNote">Times use your line settings and round up each transfer to the next second. Your queue stays on this page.</p>
+</div></section>
 <div class="row" id="directory"><h2>Browse the shelf</h2><button id="random">Surprise me</button></div>
-<div id="filters"><label>Name or subject<input type="search" id="q" autocomplete="off" placeholder="Try Palm, MP3 or solitaire"></label><label>Item date<select id="year"></select></label><label>Subject<select id="subject"></select></label><label>Coverage<select id="sized"><option value="">All records</option><option value="yes">File size verified</option></select></label></div>
+<div id="filters"><label>Name or subject<input type="search" id="q" autocomplete="off" placeholder="Try Palm, MP3 or solitaire"></label><label>Item date<select id="year"></select></label><label>Subject<select id="subject"></select></label><label>Coverage<select id="sized"><option value="">All records</option><option value="yes">Timed · A to Z</option><option value="large">Timed · largest first</option><option value="small">Timed · smallest first</option></select></label></div>
 <div class="row"><span id="total" role="status"></span><button id="reset">Clear filters</button></div>
 <div id="shelf"></div>
 <div class="row"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 <section id="notes"><h2>About the collection</h2><label>Archive snapshot<select id="edition"></select></label>
-<p id="coverage"></p><p>The search covers titles, identifiers and subject labels. A subject filter uses the archive’s tags. Many records have very few tags. The date field comes from the archive item and may differ from the software release date. Multiple versions and platforms can share a name.</p>
-<p>The timer uses one reviewed original file per featured record. The linked metadata lists its name, source and size. We omit unverified sizes. The whole archive item can include pictures, thumbnails and additional files. Seconds = bytes × 8 ÷ (kbps × 1,000 × efficiency as a fraction), rounded up. Each bar shows time relative to the slowest speed.</p>
+<p id="coverage"></p><p>The search covers titles, identifiers, indexed filenames and subject labels. A subject filter uses the archive’s tags. Many records have very few tags. The date field comes from the archive item and may differ from the software release date. Multiple versions and platforms can share a name.</p>
+<p>The timer uses a named original package. Featured picks were checked individually. Others match a list of package extensions such as ZIP, EXE and SIT in the archive’s original file metadata. Pictures, nested folders and unknown formats do not count. Sorting uses the selected package for each item, starting with the featured file or first matching filename. You can check missing sizes directly and choose among matching files. Lookups stay in memory until you reload or change editions. The whole archive item can include pictures, thumbnails and additional files. Seconds = bytes × 8 ÷ (kbps × 1,000 × efficiency as a fraction), rounded up. Each bar shows time relative to the slowest speed.</p>
 <p>Data from the <a href="https://archive.org/details/tucows">Tucows collection at the Internet Archive</a> · <a href="https://archive.org/advancedsearch.php?q=collection%3Atucows%20AND%20mediatype%3Asoftware&amp;rows=0&amp;output=json">collection query</a>. This catalogue includes freeware, themes, wallpaper and other items. CoolCode reads metadata only. Searches run locally. The links take you to the archive, where historical files can be unsafe to run.</p></section>
-<div class="other-tools"><strong>Keep exploring</strong><a href="https://coolcode.ca/brandtrail/#record=netscape">Who bought Netscape? ↗</a><a href="https://coolcode.ca/mailhistory/">Would it fit in an inbox? ↗</a></div>
+<div class="other-tools"><strong>Keep exploring</strong><a href="https://coolcode.ca/brandtrail/#record=netscape">Who bought Netscape? ↗</a><a href="https://coolcode.ca/usenetatlas/#group=rec.games.computer.quake.">Find the Quake newsgroups ↗</a><a href="https://coolcode.ca/mailhistory/">Would it fit in an inbox? ↗</a></div>
 <p id="error" role="alert"></p><!-- common-use-links -->
 </main><footer><a href="{{SOURCE_URL}}">Code and data ↗</a>{{ISSUE_LINK}}</footer></body></html>

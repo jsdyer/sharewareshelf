@@ -1,8 +1,53 @@
 {
-  "editions":["2026-12-24"],
-  "featured":["tucows_193563_Winamp","tucows_193763_Netscape","tucows_193867_ICQ_Pro","tucows_194294_WinZip","tucows_172669_PMFax_Lite","tucows_240034_Red_Roses_Winamp"],
-  "subjects":["palm os","macintosh","Linux","Internet","Multimedia","Business","System and utilities","Web building tools","Audio","File tools","Image tools","E-mail and news"],
-  "rates":[14.4,28.8,33.6,56,128,1500],
-  "defaultRate":56,
-  "pageSize":24
+  "editions": [
+    "2026-12-24"
+  ],
+  "featured": [
+    "tucows_193563_Winamp",
+    "tucows_193763_Netscape",
+    "tucows_193867_ICQ_Pro",
+    "tucows_194294_WinZip",
+    "tucows_172669_PMFax_Lite",
+    "tucows_240034_Red_Roses_Winamp",
+    "tucows_193861_MSN_Messenger",
+    "tucows_164867_Pocket_Quake"
+  ],
+  "subjects": [
+    "palm os",
+    "macintosh",
+    "Linux",
+    "Internet",
+    "Multimedia",
+    "Business",
+    "System and utilities",
+    "Web building tools",
+    "Audio",
+    "File tools",
+    "Image tools",
+    "E-mail and news"
+  ],
+  "rates": [
+    14.4,
+    28.8,
+    33.6,
+    53.2,
+    56,
+    128,
+    1500
+  ],
+  "defaultRate": 56,
+  "pageSize": 24,
+  "queues": {
+    "pc": [
+      "tucows_193563_Winamp",
+      "tucows_193763_Netscape",
+      "tucows_193867_ICQ_Pro",
+      "tucows_194294_WinZip"
+    ],
+    "im": [
+      "tucows_193844_AOL_Instant_Messenger",
+      "tucows_193861_MSN_Messenger",
+      "tucows_193867_ICQ_Pro"
+    ]
+  }
 }

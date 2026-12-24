@@ -1,7 +1,7 @@
 {
   "id": "sharewareshelf",
   "title": "Shareware Shelf",
-  "description": "Rediscover old software in the Tucows archive. Browse by name or year and estimate dial-up times from original file sizes.",
+  "description": "Search the Tucows archive. Queue Winamp, Netscape and old favourites to see how long they tied up a dial-up line. Check original file sizes on demand.",
   "category": "media",
   "tags": [
     "Tucows",
@@ -11,7 +11,10 @@
     "Winamp",
     "Palm OS",
     "dial-up",
-    "software archive"
+    "software archive",
+    "download queue",
+    "modem",
+    "MSN Messenger"
   ],
   "icon": "package-open",
   "url": "/sharewareshelf/",
@@ -20,6 +23,6 @@
   "access": "browser",
   "data_info": {
     "mode": "reference",
-    "detail": "Internet Archive metadata for the Tucows software collection, with selected original file sizes and theoretical modem times."
+    "detail": "Tucows metadata and original package sizes from the Internet Archive. Optional file checks send the selected archive ID to archive.org."
   }
 }
