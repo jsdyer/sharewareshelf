@@ -1,40 +1,54 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Search the Tucows software archive and estimate dial-up download times · CoolCode</title>
+<meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+{{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<header><a href="https://coolcode.ca/">← CoolCode</a><b>{{TITLE}}</b><a href="{{SOURCE_URL}}">Source ↗</a></header>
+<main>
+<div class="eyebrow">Shareware Shelf <span> / </span> Tucows collection</div>
+<h1>Remember the <i>download?</i></h1>
+<p>Find an old favourite in the Internet Archive’s Tucows collection. Pick a modem and see how long a single file could tie up the phone line.</p>
+{{COMMITMENTS}}
+<div id="picks"></div>
+<section id="machine">
+<article>
+<div class="bar">01 &nbsp; Archive item <span aria-hidden="true">− □ ×</span></div>
+<div class="pad">
+<div class="disk" aria-hidden="true"><div></div></div>
+<h2 id="title">Reading catalogue…</h2><div id="date"></div>
+<div id="tags"></div><div id="filename"></div>
+<div class="row"><a id="record">Item page ↗</a><a id="meta">File metadata ↗</a></div>
+<a id="link">Link to this item and speed</a>
+</div></article>
+<article>
+<div class="bar">02 &nbsp; Transfer time <span aria-hidden="true">− □ ×</span></div>
+<div class="pad">
+<div class="row"><label>Speed in kbps<select id="speed"></select></label><label>Line efficiency<select id="eff"><option value="100">100% · ideal</option><option value="90">90%</option><option value="80">80%</option><option value="65">65%</option></select></label></div>
+<div id="display" aria-live="polite"><span id="type"></span><strong id="time">—</strong><small id="bits"></small></div>
+<div id="rates"></div>
+<details id="custom"><summary>Try a file size of your own</summary>
+<label>File size in bytes<input type="number" min="1" max="1000000000000" step="1" id="bytes" placeholder="e.g. 1440000"></label>
+<p>Clear the field to return to the selected item. Custom sizes stay off shared links.</p></details>
+</div></article></section>
+<p id="method">Choose any speed bar to recalculate. Estimates assume a steady transfer with no compression or setup time. Some files are small installers that fetched more data later.</p>
+<div class="row" id="directory"><h2>Browse the shelf</h2><button id="random">Surprise me</button></div>
+<div id="filters"><label>Name or subject<input type="search" id="q" autocomplete="off" placeholder="Try Palm, MP3 or solitaire"></label><label>Item date<select id="year"></select></label><label>Subject<select id="subject"></select></label><label>Coverage<select id="sized"><option value="">All records</option><option value="yes">File size verified</option></select></label></div>
+<div class="row"><span id="total" role="status"></span><button id="reset">Clear filters</button></div>
+<div id="shelf"></div>
+<div class="row"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+<section id="notes"><h2>About the collection</h2><label>Archive snapshot<select id="edition"></select></label>
+<p id="coverage"></p><p>The search covers titles, identifiers and subject labels. A subject filter uses the archive’s tags. Many records have very few tags. The date field comes from the archive item and may differ from the software release date. Multiple versions and platforms can share a name.</p>
+<p>The timer uses one reviewed original file per featured record. The linked metadata lists its name, source and size. We omit unverified sizes. The whole archive item can include pictures, thumbnails and additional files. Seconds = bytes × 8 ÷ (kbps × 1,000 × efficiency as a fraction), rounded up. Each bar shows time relative to the slowest speed.</p>
+<p>Data from the <a href="https://archive.org/details/tucows">Tucows collection at the Internet Archive</a> · <a href="https://archive.org/advancedsearch.php?q=collection%3Atucows%20AND%20mediatype%3Asoftware&amp;rows=0&amp;output=json">collection query</a>. This catalogue includes freeware, themes, wallpaper and other items. CoolCode reads metadata only. Searches run locally. The links take you to the archive, where historical files can be unsafe to run.</p></section>
+<div class="other-tools"><strong>Keep exploring</strong><a href="https://coolcode.ca/brandtrail/#record=netscape">Who bought Netscape? ↗</a><a href="https://coolcode.ca/mailhistory/">Would it fit in an inbox? ↗</a></div>
+<p id="error" role="alert"></p><!-- common-use-links -->
+</main><footer><a href="{{SOURCE_URL}}">Code and data ↗</a>{{ISSUE_LINK}}</footer></body></html>

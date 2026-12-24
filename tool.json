@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "sharewareshelf",
+  "title": "Shareware Shelf",
+  "description": "Rediscover old software in the Tucows archive. Browse by name or year and estimate dial-up times from original file sizes.",
+  "category": "media",
+  "tags": [
+    "Tucows",
+    "download times",
+    "shareware",
+    "freeware",
+    "Winamp",
+    "Palm OS",
+    "dial-up",
+    "software archive"
+  ],
+  "icon": "package-open",
+  "url": "/sharewareshelf/",
+  "source": "https://github.com/jsdyer/sharewareshelf",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Internet Archive metadata for the Tucows software collection, with selected original file sizes and theoretical modem times."
   }
 }

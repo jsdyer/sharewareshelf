@@ -1,21 +1,14 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { cleanLines } from '../web/model.mjs';
-test('trims, removes blanks and preserves first-seen order', () => {
-  assert.deepEqual(cleanLines('  Halifax\nLangley\nHalifax\n\nVancouver  '), {
-    text: 'Halifax\nLangley\nVancouver', count: 3, removed: 1,
-  });
-});
-test('supports Windows and old Mac line endings', () => {
-  assert.equal(cleanLines('a\r\nb\ra').text, 'a\nb');
-});
-test('empty text and whitespace produce an empty result', () => {
-  assert.deepEqual(cleanLines(' \n\t'), { text: '', count: 0, removed: 0 });
-});
-test('preserves case and Unicode', () => {
-  assert.equal(cleanLines('Québec\nquébec\n東京\nQuébec').text, 'Québec\nquébec\n東京');
-});
-test('treats markup as ordinary text', () => {
-  assert.equal(cleanLines('<script>alert(1)</script>\n<script>alert(1)</script>').text, '<script>alert(1)</script>');
-});
-test('rejects non-text input', () => { assert.throws(() => cleanLines(null), TypeError); });
+import {seconds,duration,index,search} from '../web/model.mjs'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+test('line rate in bits, ceil, overhead and missing data',()=>{
+ assert.equal(seconds(4565928,56,100),653)
+ assert.equal(duration(653),'10 min 53 s')
+ assert.equal(seconds(14400,14.4,80),10)
+ for(const n of [0,NaN,undefined,-1,1.1])assert.equal(seconds(n,56,100),null)
+})
+test('a new item works with tags, search and no date',()=>{
+ const items=index([['a','Player','',['Linux']]],{})
+ assert.equal(search(items,{query:'linux play',subject:'LINUX',year:'Undated'}).length,1)
+ assert.equal(search(items,{sized:true}).length,0)
+})
