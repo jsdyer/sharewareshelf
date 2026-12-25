@@ -19,7 +19,7 @@
 <p>Find an old favourite in the Internet Archive’s Tucows collection. Pick a modem and see how long a single file could tie up the phone line.</p>
 {{COMMITMENTS}}
 <div id="picks"></div>
-<div class="row" id="jumpRow"><button id="showTimed">Browse timed items ↓</button><a href="#budget" id="goBudget">Try a five-minute call ↓</a><a href="#batch" id="goQueue">Open download queue ↓</a></div>
+<div class="row" id="jumpRow"><button id="showTimed">Browse timed items ↓</button><a href="#budget" id="goBudget">Try a five-minute call ↓</a><a href="#floppy" id="goDisk">Try a floppy disk ↓</a><a href="#marathon" id="goAll">Time the whole shelf ↓</a><a href="#batch" id="goQueue">Open download queue ↓</a></div>
 <section id="machine">
 <article>
 <div class="bar">01 &nbsp; Archive item <span aria-hidden="true">− □ ×</span></div>
@@ -38,7 +38,7 @@
 <div class="bar">02 &nbsp; Transfer time <span aria-hidden="true">− □ ×</span></div>
 <div class="pad">
 <div class="row"><label>Speed in kbps<select id="speed"></select></label><label>Line efficiency<select id="eff"><option value="100">100% · ideal</option><option value="90">90%</option><option value="80">80%</option><option value="65">65%</option></select></label></div>
-<div id="display" aria-live="polite"><span id="type"></span><strong id="time">—</strong><small id="bits"></small></div>
+<div id="display" aria-live="polite"><span id="type"></span><strong id="time">—</strong><small id="bits"></small><small id="fileDisks"></small></div>
 <p id="stub" hidden>This file is under 1 KiB. It could be a stub or incomplete. The time covers only the archived bytes.</p><div id="rates"></div>
 <button id="enqueue">+ Add file to queue</button>
 <details id="custom"><summary>Try a file size of your own</summary>
@@ -52,7 +52,7 @@
 <div class="row"><h2>Download queue</h2><div class="row"><button id="preset">Try a 2000s PC setup</button><button id="buddies">Try instant messaging</button></div></div>
 <p id="queueInfo">Add named files above. The PC setup adds Winamp, Netscape, ICQ Pro and WinZip. The messaging set adds AIM, MSN Messenger and ICQ Pro. This is a simulation. Nothing downloads.</p>
 <ol id="queue"></ol>
-<div class="row"><strong id="summary" role="status"></strong><button id="clear">Empty queue</button></div>
+<div class="row"><strong id="summary" role="status"></strong><button id="clear">Empty queue</button></div><p id="queueDisks"></p>
 <div class="row"><label>Queue speed in kbps<select id="batchSpeed"></select></label><a id="sharePreset" hidden>Link to this preset</a></div>
 <p id="queueNote">Times use your line settings and round up each transfer to the next second. Your queue stays on this page.</p>
 </div></section>
@@ -73,8 +73,31 @@
 </div>
 <div class="row"><p id="basis"></p><a id="budgetLink">Link to these settings</a></div>
 </div></section>
+<section id="floppy" aria-labelledby="floppyTitle">
+<div class="row"><div><div class="eyebrow">Drive A · 3½″ HD</div>
+<h2 id="floppyTitle">Would it fit on a floppy?</h2></div>
+<label>Blank disks<select id="disks"></select></label></div>
+<p>Imagine bringing a download home from school. Pick a stack of 1.44 MB disks, then open the two files closest to the limit to compare their modem times.</p>
+<div id="diskBody">
+<div id="diskArt" aria-hidden="true"><div><b id="diskPercent"></b><span>of titles fit</span></div></div>
+<div>
+<p id="diskCount" role="status"></p><p id="diskCapacity"></p>
+<div id="edges"></div>
+</div></div>
+<div class="row"><button id="smallDisk">Browse what fits ↓</button><button id="bigDisk">Browse oversized files ↓</button><a id="diskLink">Link to this disk test</a></div>
+<div id="variantDisk"><span id="variantCount"></span> <button id="switchDisk">Compare packages ↓</button></div>
+<p id="diskBasis">Search, year and subject narrow both charts. We test each title’s selected package separately. One empty <a href="https://users.cs.jmu.edu/abzugcx/Public/Operating-Systems/Flexible-Disk-Organization.pdf#page=4">FAT12 disk</a> has 2,847 data sectors of 512 bytes. For multiple disks we assume a perfect split with no extra headers. Any bytes left inside a file’s final sector are padding. Installed sizes can be larger.</p>
+</section>
+<section id="marathon">
+<div class="eyebrow">One after another</div>
+<h2>What if you downloaded the whole shelf?</h2>
+<p id="wholeTime" role="status"></p><p id="wholeBytes"></p>
+<div class="row"><label>Line speed in kbps<select id="allSpeed"></select></label><label>Efficiency<select id="allEff"></select></label>
+<button id="v90">Try 53.2 kbps at 90%</button><a id="wholeLink">Link to this estimate</a></div>
+<p>Search, year and subject narrow the shelf. We use one selected file per title with a size. Each download rounds up to a whole second. Assume a continuous connection without retries or setup time. Nothing downloads.</p>
+</section>
 <div class="row" id="directory"><h2>Browse the shelf</h2><button id="random">Surprise me</button></div>
-<div id="filters"><label>Name or subject<input type="search" id="q" maxlength="160" autocomplete="off" placeholder="Try Palm, MP3 or solitaire"></label><label>Item date<select id="year"></select></label><label>Subject<select id="subject"></select></label><label>Coverage<select id="sized"><option value="">All records</option><option value="fit">Within time limit</option><option value="long">Over time limit</option><option value="preview">Image only</option><option value="missing">No file size</option><option value="yes">Timed · A to Z</option><option value="large">Timed · largest first</option><option value="small">Timed · smallest first</option></select></label></div>
+<div id="filters"><label>Name or subject<input type="search" id="q" maxlength="160" autocomplete="off" placeholder="Try Palm, MP3 or solitaire"></label><label>Item date<select id="year"></select></label><label>Subject<select id="subject"></select></label><label>Coverage<select id="sized"><option value="">All records</option><option value="fit">Within time limit</option><option value="long">Over time limit</option><option value="disk">Fits on disk</option><option value="overdisk">Too big for disk</option><option value="split">Depends on package</option><option value="preview">Image only</option><option value="missing">No file size</option><option value="yes">Timed · A to Z</option><option value="large">Timed · largest first</option><option value="small">Timed · smallest first</option></select></label></div>
 <div class="row"><span id="total" role="status"></span><button id="csv">Save timed results · CSV ↓</button><button id="reset">Clear filters</button></div>
 <div id="shelf"></div>
 <div class="row"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>

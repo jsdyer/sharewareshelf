@@ -1,7 +1,7 @@
 {
   "id": "sharewareshelf",
   "title": "Shareware Shelf",
-  "description": "Search the Tucows archive, queue classic software and see which downloads could finish in five minutes on a dial-up modem.",
+  "description": "Search Tucows downloads, see what fits on a floppy and time your software queue on a dial-up modem.",
   "category": "media",
   "tags": [
     "Tucows",
@@ -16,7 +16,9 @@
     "modem",
     "MSN Messenger",
     "transfer time",
-    "file sizes"
+    "file sizes",
+    "floppy disk",
+    "FAT12"
   ],
   "icon": "package-open",
   "url": "/sharewareshelf/",

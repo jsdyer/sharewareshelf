@@ -1,5 +1,5 @@
 import {folderBrowser} from './folders.mjs'
-import {index,search,seconds,duration,originals,previews,queueTotals,distribution,coverage,byteLimit,exportTimes} from './model.mjs'
+import {mixedPackages,diskBytes,boundaries,index,search,seconds,duration,originals,previews,queueTotals,distribution,coverage,byteLimit,exportTimes} from './model.mjs'
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-CA')
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n}
 const get=async key=>{const r=await fetch('./data/'+key+'.json');if(!r.ok)throw Error(key);return r.json()}
@@ -35,6 +35,61 @@ function setup(cfg,d,supplement,folders){
  $('goBudget').onclick=e=>{e.preventDefault();$('budget').scrollIntoView({block:'start'})}
  $('minutes').value=byteLimit(+params.get('minutes'),56,100)?+params.get('minutes'):cfg.defaultMinutes
  $('minutes').oninput=apply
+ const disks=$('disks')
+ disks.replaceChildren(...cfg.diskChoices.map(n=>new Option(n===1?'1 floppy':n+' floppies',n)))
+ if(cfg.diskChoices.includes(+params.get('disk')))disks.value=params.get('disk')
+ disks.onchange=apply
+ $('goDisk').onclick=e=>{e.preventDefault();$('floppy').scrollIntoView({block:'start'})}
+ $('smallDisk').onclick=()=>browse('disk')
+ $('bigDisk').onclick=()=>browse('overdisk')
+ $('switchDisk').onclick=()=>browse('split')
+ $('goAll').onclick=e=>{e.preventDefault();$('marathon').scrollIntoView({block:'start'})}
+ choices('allSpeed',cfg.rates)
+ $('allEff').replaceChildren(...Array.from(eff.options,o=>o.cloneNode(true)))
+ $('allSpeed').onchange=()=>{speed.value=$('allSpeed').value;dial()}
+ $('allEff').onchange=()=>{eff.value=$('allEff').value;dial()}
+ $('v90').onclick=()=>{speed.value='53.2';eff.value='90';dial()}
+ function wholeShelf(link){
+  $('allSpeed').value=speed.value
+  $('allEff').value=eff.value
+  const {time,bytes}=queueTotals(group.filter(r=>r.file),+speed.value,+eff.value)
+  $('wholeTime').textContent=time?duration(time):'No timed titles for these filters'
+  $('wholeBytes').textContent=fmt(stats.n)+' titles · '+fmt(bytes)+' bytes at '+fmt(+speed.value)+' kbps and '+eff.value+'% efficiency'
+  const hash=new URLSearchParams(link)
+  hash.delete('minutes');hash.delete('sized');hash.set('all','1')
+  $('wholeLink').href='#'+hash
+ }
+ function media(bytes){
+  const n=Math.ceil(bytes/diskBytes)
+  return fmt(n)+(n===1?' floppy':' floppies')+(n>1?' with perfect splitting':'')
+ }
+ function showDisks(link){
+  const capacity=diskBytes*+disks.value,fit=stats.count(capacity)
+  const {below,above}=boundaries(group,capacity)
+  const unit=+disks.value===1?'1 disk':disks.value+' disks'
+  $('diskCount').textContent=stats.n?fmt(fit)+' of '+fmt(stats.n)+' titles fit on '+unit:'No known sizes for these filters'
+  $('diskPercent').textContent=stats.n?(fit/stats.n*100).toFixed(1)+'%':'—'
+  $('diskCapacity').textContent=fmt(capacity)+' usable bytes'+(+disks.value>1?' · '+fmt(fit-stats.count(diskBytes))+' more titles than on one disk':'')
+  $('smallDisk').disabled=!below
+  $('bigDisk').disabled=!above
+  $('edges').replaceChildren()
+  for(const r of [below,above]){
+   if(!r)continue
+   const gap=capacity-r.file[1],btn=el('button','')
+   const amount=fmt(Math.abs(gap))+(Math.abs(gap)===1?' byte':' bytes')
+   btn.append(el('span',gap===0?'Exact fit':gap>0?amount+' to spare':amount+' too big'),el('b',r.title+' ↗'),el('small',r.file[0]+' · '+fmt(r.file[1])+' B'))
+   btn.onclick=()=>select(r)
+   $('edges').append(btn)
+  }
+  const hash=new URLSearchParams(link)
+  if(!['fit','long'].includes(hash.get('sized')))hash.delete('minutes')
+  hash.set('disk',disks.value);hash.set('view','disk')
+  $('diskLink').href='#'+hash
+  const mixed=mixedPackages(group,capacity)
+  $('variantDisk').hidden=!mixed.length
+  $('variantCount').textContent='For '+fmt(mixed.length)+(mixed.length===1?' title':' titles')+', the answer depends on which file you pick.'
+  return {capacity,mixed}
+ }
  function browse(mode){
   $('sized').value=mode;apply()
   $('directory').scrollIntoView({block:'start'})
@@ -138,6 +193,8 @@ function setup(cfg,d,supplement,folders){
   $('enqueue').disabled=!selected.file||input.value!==''||input.validity.badInput||included(selected)
   $('enqueue').textContent=included(selected)?'In queue ✓':'+ Add file to queue'
   $('clear').disabled=!basket.length
+  const packed=basket.reduce((n,x)=>n+Math.ceil(x.file[1]/512)*512,0)
+  $('queueDisks').textContent=packed?'Queue on disk · '+media(packed)+' · each file rounded up to a 512-byte sector. Assumes enough directory entries.':''
   $('batchSpeed').value=speed.value
   const key=Object.keys(cfg.queues).find(k=>cfg.queues[k].length===basket.length&&basket.every((x,i)=>x.id===cfg.queues[k][i]&&x.file[0]===byId.get(x.id).files[0]?.[0]))
   $('sharePreset').hidden=!key
@@ -167,6 +224,7 @@ function setup(cfg,d,supplement,folders){
   if(!$('childLink').hidden)$('childLink').href='#'+new URLSearchParams({folders:selected.id,edition:d.edition,speed:speed.value,eff:eff.value})
   $('type').textContent=own?'Custom size':selected.file?'Selected file':'No verified size'
   $('time').textContent=duration(t)
+  $('fileDisks').textContent=t?'On disk · '+media(bytes):''
   $('stub').hidden=own||!bytes||bytes>=1024
   $('bits').textContent=t?fmt(bytes)+' bytes · '+fmt(+speed.value)+' kbps at '+eff.value+'%':own?'Enter 1 to 1 trillion whole bytes.':'Try your own size or choose a featured file.'
   const state=new URLSearchParams({item:selected.id,speed:speed.value,eff:eff.value,edition:d.edition})
@@ -232,6 +290,9 @@ function setup(cfg,d,supplement,folders){
   for(const r of timed){
    if(r.file[0]!==r.defaultName)link.append('variant',r.id+'/'+r.file[0])
   }
+  wholeShelf(link)
+  const {capacity,mixed}=showDisks(link),diskMode=['disk','overdisk','split'].includes(mode)
+  if(diskMode)link.set('disk',disks.value)
   $('budgetLink').hidden=!limit
   $('budgetLink').href='#'+link
   const focused=document.activeElement?.dataset.minutes
@@ -247,8 +308,10 @@ function setup(cfg,d,supplement,folders){
    return btn
   }))
   if(focused)$('bands').querySelector('[data-minutes="'+focused+'"]')?.focus({preventScroll:true})
-  matches=!limit&&['fit','long'].includes(mode)?[]:coverage(group,mode,limit)
+  matches=mode==='split'?mixed:diskMode?coverage(group,mode==='disk'?'fit':'long',capacity):!limit&&['fit','long'].includes(mode)?[]:coverage(group,mode,limit)
   $('total').textContent=fmt(matches.length)+' of '+fmt(records.length)+' items'+(['fit','long'].includes(mode)&&limit?' · '+(mode==='fit'?'up to ':'over ')+minutes+' min at '+fmt(rate)+' kbps · '+e+'%':'')
+  if(mode==='split')$('total').textContent+=' · select a title to switch files at the '+fmt(capacity)+'-byte limit'
+  else if(diskMode)$('total').textContent+=' · '+(mode==='disk'?'up to ':'over ')+fmt(capacity)+' bytes'
   offset=0;paginate()
  }
  function filter(){
@@ -273,13 +336,13 @@ function setup(cfg,d,supplement,folders){
  speed.value=cfg.rates.includes(+params.get('speed'))?+params.get('speed'):cfg.defaultRate
  eff.value=['65','80','90','100'].includes(params.get('eff'))?params.get('eff'):'100'
  select(byId.get(params.get('item'))||byId.get(cfg.featured[0])||records[0],false)
- if(params.has('minutes')){
+ if(params.has('minutes')||params.has('disk')||params.has('all')){
   for(const key of ['q','year','subject','sized']){
    const node=$(key),value=params.get(key)||''
    node.value=key==='q'?value.slice(0,160):[...node.options].some(o=>o.value===value)?value:''
   }
   filter()
-  $('budget').scrollIntoView({block:'start'})
+  $(params.has('all')?'marathon':params.get('view')==='disk'||!params.has('minutes')?'floppy':'budget').scrollIntoView({block:'start'})
  }else reset()
  if($('folders').open)$('folders').scrollIntoView({block:'start'})
  const key=params.get('queue')
@@ -300,6 +363,6 @@ async function start(){
  }
  const fromURL=()=>{const k=new URLSearchParams(location.hash.slice(1)).get('edition');open(cfg.editions.includes(k)?k:cfg.editions.at(-1)).catch(fail)}
  menu.onchange=()=>open(menu.value).catch(fail)
- window.addEventListener('hashchange',()=>{if(!['#batch','#budget','#directory'].includes(location.hash))fromURL()});fromURL()
+ window.addEventListener('hashchange',()=>{if(!['#batch','#budget','#directory','#floppy','#marathon'].includes(location.hash))fromURL()});fromURL()
 }
 start().catch(fail)

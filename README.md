@@ -3,8 +3,18 @@
 [Search the Tucows collection](https://coolcode.ca/sharewareshelf/) · [Original data edition](web/data/2026-12-24.json) · [Named file sizes](web/data/files-2026-12-24.json)
 
 <!-- coolcode:guide -->
-Try a five-minute limit at 53.2 kbps and 90% efficiency. The line can move 1,795,500 bytes. Compare the titles that fit with the longer downloads, then put Winamp, Netscape, ICQ Pro and WinZip in the queue to see the time for all four.
+Would your download fit on one floppy? Magic Mail Maker squeezes in with just 14 bytes left. Mobile Communications Director misses by 95 bytes. Open both, add them to the queue and see how long you would have tied up the phone line.
 <!-- /coolcode:guide -->
+
+## [The floppy test](https://coolcode.ca/sharewareshelf/#disk=1&edition=2026-12-24)
+
+One empty 3½-inch HD disk holds 1,457,664 data bytes under the [standard FAT12 layout](https://users.cs.jmu.edu/abzugcx/Public/Operating-Systems/Flexible-Disk-Organization.pdf#page=4). Subtract a boot sector, two nine-sector allocation tables and fourteen root directory sectors from 2,880 sectors, then multiply by 512. Of 30,181 titles with sizes, 19,163 fit individually with the default package. Try two disks for 24,301. Multiple disks assume perfect splitting and no extra overhead. The queue rounds every file up to a whole sector and assumes room for every directory entry. No claim is made about installed sizes or the ability to run the files.
+
+For 94 titles, choosing a different variant changes the answer. [Try MacTelnet](https://coolcode.ca/sharewareshelf/#disk=1&q=MacTelnet&sized=split&edition=2026-12-24). A margin of 14 bytes is unused space inside the last sector, so a second file would still need another disk.
+
+[Time the entire shelf](https://coolcode.ca/sharewareshelf/#all=1&speed=53.2&eff=90&edition=2026-12-24) with the same byte counts. At 53.2 kbps and 90% efficiency the 69,452,024,676 bytes in those 30,181 selected files take 134 days, 11 hours, 39 minutes and 3 seconds in a continuous queue, rounding each transfer up to a second.
+
+Open the two closest records, change a package, filter by title, year or subject and export the result. Disk links preserve these settings and edition. Live lookups are temporary. On 25 December 2026 we revisited each of the nine records without a package or original preview. All nine still had only administrative files.
 
 ## Source and scope
 

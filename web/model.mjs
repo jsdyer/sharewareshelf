@@ -135,3 +135,21 @@ export function exportTimes(matches,rate,eff){
  for(const r of matches)if(r.file)rows.push([r.id,r.title,r.date||'',...r.file,rate,eff,seconds(r.file[1],rate,eff),'https://archive.org/details/'+encodeURIComponent(r.id)])
  return rows.map(row=>row.map(cell).join(',')).join('\r\n')
 }
+
+// One FAT12 floppy, 512-byte sectors. Reserve boot, two FATs and root directory.
+export const diskBytes=(2880-1-2*9-14)*512
+export function boundaries(rows,limit){
+ let below=null,above=null
+ for(const r of rows){
+  if(!r.file)continue
+  const bytes=r.file[1]
+  if(bytes<=limit){
+   if(!below||bytes>below.file[1])below=r
+  }else if(!above||bytes<above.file[1])above=r
+ }
+ return {below,above}
+}
+
+export function mixedPackages(rows,limit){
+ return rows.filter(r=>r.files.length>1&&r.files.some(f=>f[1]<=limit)&&r.files.some(f=>f[1]>limit))
+}
