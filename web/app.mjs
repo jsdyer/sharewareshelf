@@ -1,3 +1,4 @@
+import {mixes} from './skin-mixes.mjs'
 import {folderBrowser} from './folders.mjs'
 import {mixedPackages,diskBytes,boundaries,index,search,seconds,duration,originals,previews,queueTotals,distribution,coverage,byteLimit,exportTimes} from './model.mjs'
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-CA')
@@ -246,6 +247,13 @@ function setup(cfg,d,supplement,folders){
  function select(r,scroll=true){
   request?.abort();request=null;selected=r;input.value='';$('custom').open=false
   $('title').textContent=r.title
+  const mix=mixes.get(r.id),skinLink=$('skinMix')
+  skinLink.hidden=!mix
+  if(mix){
+   const [a,b]=mix
+   skinLink.href='./skinparade/#'+new URLSearchParams({a,b})
+   skinLink.textContent='Compare Winamp skins · '+a+' vs '+b+' →'
+  }
   $('date').textContent=r.date?'Archive date · '+r.date:'No date in the archive record'
   $('tags').textContent=[...new Set(r.tags.filter(tag=>tag.toLowerCase()!==r.title.toLowerCase()))].slice(0,4).join(' / ')||'No further subject tags'
   controls()

@@ -1,0 +1,24 @@
+{
+  "id": "skinparade",
+  "title": "Skin Parade",
+  "description": "Explore Winamp skins by archive date, compare two title searches and save a playlist of designs to revisit.",
+  "category": "media",
+  "tags": [
+    "Winamp",
+    "skins",
+    "digital music",
+    "MP3",
+    "desktop themes",
+    "Internet Archive",
+    "Team Fortress"
+  ],
+  "icon": "disc-3",
+  "url": "/skinparade/",
+  "source": "https://github.com/jsdyer/skinparade",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "reference",
+    "detail": "Internet Archive Winamp Skins collection. UTC dates show when records went public and may be years later than the artwork."
+  }
+}

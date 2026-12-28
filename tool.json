@@ -1,7 +1,7 @@
 {
   "id": "sharewareshelf",
   "title": "Shareware Shelf",
-  "description": "Search Tucows downloads, see what fits on a floppy and time your software queue on a dial-up modem.",
+  "description": "Time a dial-up download, see what fits on a floppy and compare Winamp skins by title or archive date.",
   "category": "media",
   "tags": [
     "Tucows",
@@ -18,7 +18,13 @@
     "transfer time",
     "file sizes",
     "floppy disk",
-    "FAT12"
+    "FAT12",
+    "skins",
+    "digital music",
+    "MP3",
+    "desktop themes",
+    "Internet Archive",
+    "Team Fortress"
   ],
   "icon": "package-open",
   "url": "/sharewareshelf/",
@@ -27,6 +33,6 @@
   "access": "browser",
   "data_info": {
     "mode": "reference",
-    "detail": "Original filenames and byte counts from Internet Archive metadata. Image sizes stay separate. Optional checks send only the selected archive ID to archive.org."
+    "detail": "Internet Archive records for Tucows packages and Winamp skins. Skin dates refer to archive publication. Optional file checks send only the chosen item ID to archive.org."
   }
 }

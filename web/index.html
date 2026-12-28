@@ -13,6 +13,7 @@
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <header><a href="https://coolcode.ca/">← CoolCode</a><b>{{TITLE}}</b><a href="{{SOURCE_URL}}">Source ↗</a></header>
+<nav class="section-tabs" aria-label="Shareware Shelf sections"><span aria-current="page">Tucows downloads</span><a id="openSection" href="./skinparade/">Winamp skins</a></nav>
 <main>
 <div class="eyebrow">Shareware Shelf <span> / </span> Tucows collection</div>
 <h1>Remember the <i>download?</i></h1>
@@ -30,7 +31,9 @@
 <div class="pad">
 <div class="disk" aria-hidden="true"><div></div></div>
 <h2 id="title">Reading catalogue…</h2><div id="date"></div>
-<div id="tags"></div><label id="variants" hidden>Original package<select id="variant"></select></label>
+<div id="tags"></div>
+<a hidden id="skinMix"></a>
+<label id="variants" hidden>Original package<select id="variant"></select></label>
 <div id="filename"></div><p id="handy" hidden>The archive labels this ZIP a screenshot. Its <a href="https://archive.org/download/tucows_34374_HandyShopper/handyshopper.zip/" rel="noreferrer">contents list</a> shows HandyShop2.prc and two text files. The timer uses the size of the ZIP.</p><div id="previewFiles" hidden></div>
 <div id="lookup"><button id="check">Check file sizes at Internet Archive</button>
 <p id="explain">Sends this item ID to archive.org. Your search stays here. Only file metadata is requested.</p></div>
@@ -122,6 +125,6 @@
 <p id="coverage"></p><div id="audit"></div><p><a id="catalogueJSON">Archive catalogue · JSON</a> &nbsp; <a id="filesJSON">File sizes and coverage · JSON</a></p><p>The search covers titles, identifiers, indexed filenames and subject labels. A subject filter uses the archive’s tags. Many records have very few tags. The date field comes from the archive item and may differ from the software release date. Multiple versions and platforms can share a name.</p>
 <p>The timer uses a named original package. Featured picks were checked individually. Others match a list of package extensions such as ZIP, EXE and SIT in the archive’s original file metadata. A few unusual filenames are matched to reviewed byte counts. The Tekken startup screen is a reviewed Windows 98 bitmap with its own separate screenshot. Preview pictures, nested folders and unknown formats do not count towards a download. When only an original image qualifies, its name and size appear separately. An image may be a screenshot or wallpaper. Its bytes tell us nothing about a separate program. Sorting uses the selected package for each item, starting with the featured file or first matching filename. You can check missing sizes directly and choose among matching files. Lookups stay in memory until you reload or change editions. The whole archive item can include pictures, thumbnails and additional files. Seconds = bytes × 8 ÷ (kbps × 1,000 × efficiency as a fraction), rounded up. Each bar shows time relative to the slowest speed.</p>
 <p>Data from the <a href="https://archive.org/details/tucows">Tucows collection at the Internet Archive</a> · <a href="https://archive.org/advancedsearch.php?q=collection%3Atucows%20AND%20mediatype%3Asoftware&amp;rows=0&amp;output=json">collection query</a>. This catalogue includes freeware, themes, wallpaper and other items. CoolCode reads metadata only. Searches run locally. The links take you to the archive, where historical files can be unsafe to run.</p></section>
-<div class="other-tools"><strong>Keep exploring</strong><a href="https://coolcode.ca/skinparade/#a=Team+Fortress&amp;b=Half+Life">Compare Winamp skins ↗</a><a href="https://coolcode.ca/pluginera/#a=Flash&amp;b=HTML5&amp;year=2018&amp;library=arcade">Flash and HTML5 ↗</a><a href="https://coolcode.ca/brandtrail/#record=netscape">Who bought Netscape? ↗</a><a href="https://coolcode.ca/usenetatlas/#group=rec.games.computer.quake.">Find the Quake newsgroups ↗</a><a href="https://coolcode.ca/mailhistory/">Would it fit in an inbox? ↗</a></div>
+<div class="other-tools"><strong>Keep exploring</strong><a href="./skinparade/#a=Team+Fortress&amp;b=Half+Life">Compare Winamp skins ↗</a><a href="https://coolcode.ca/webhistory/pluginera/#a=Flash&amp;b=HTML5&amp;year=2018&amp;library=arcade">Flash and HTML5 ↗</a><a href="https://coolcode.ca/brandtrail/#record=netscape">Who bought Netscape? ↗</a><a href="https://coolcode.ca/bbsatlas/usenetatlas/#group=rec.games.computer.quake.">Find the Quake newsgroups ↗</a><a href="https://coolcode.ca/webhistory/mailhistory/">Would it fit in an inbox? ↗</a></div>
 <p id="error" role="alert"></p><!-- common-use-links -->
 </main><footer><a href="{{SOURCE_URL}}">Code and data ↗</a>{{ISSUE_LINK}}</footer></body></html>

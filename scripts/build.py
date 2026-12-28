@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 from urllib.parse import urlsplit
 
@@ -144,6 +146,11 @@ def build(root=ROOT):
             (directory / "index.html").write_text(body, encoding="utf-8")
         if is_coolcode(tool):
             finish_navigation(stage)
+        if root == ROOT and tool["id"] == "sharewareshelf":
+            # The section retains its own build, navigation and measurement ID.
+            section = root / "merged" / "skinparade"
+            subprocess.run([sys.executable, "scripts/build.py"], cwd=section, check=True)
+            shutil.copytree(section / "dist", stage / "skinparade")
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

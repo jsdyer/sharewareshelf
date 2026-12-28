@@ -3,8 +3,34 @@
 [Search the Tucows collection](https://coolcode.ca/sharewareshelf/) · [Original data edition](web/data/2026-12-24.json) · [Named file sizes](web/data/files-2026-12-24.json)
 
 <!-- coolcode:guide -->
-Would your download fit on one floppy? Magic Mail Maker squeezes in with just 14 bytes left. Mobile Communications Director misses by 95 bytes. Open both, add them to the queue and see how long you would have tied up the phone line.
+Time the Winamp download at 56 kbps. Pick ICQ from the shelf, then compare ICQ and Messenger in Skin Parade. A skin’s date tells you when the archive made it public, which can be years after its design.
 <!-- /coolcode:guide -->
+
+## From downloads to desktop themes
+
+[Time Winamp at 56 kbps](https://coolcode.ca/sharewareshelf/#item=tucows_193563_Winamp&speed=56&eff=100)
+or try the other featured downloads. Follow the skin link under a featured title
+such as ICQ or Netscape to compare related title searches in
+[Skin Parade](https://coolcode.ca/sharewareshelf/skinparade/). These are text
+matches across two Internet Archive collections. The skins are separate from
+the timed packages. A title match makes no claim of shared authorship or
+compatibility. The playlist exists in the open tab, so export the CSV before leaving.
+
+### Maintaining the section
+
+Extend [skin-mixes.mjs](web/skin-mixes.mjs) with a public Tucows identifier
+and two search terms. Each link opens the Winamp archive using only those
+terms. The cross-check in [skin-mixes.test.mjs](tests/skin-mixes.test.mjs)
+verifies both searches against the saved index.
+
+The import comes from [jsdyer/skinparade at 5958f78](https://github.com/jsdyer/skinparade/tree/5958f780cf7fb00a075e28d5bf9e700352ff5c0a).
+Keep the original source, data, configuration, collectors and tests together in
+[merged/skinparade](merged/skinparade/README.md). Run the section’s commands from
+that folder when updating a capture. Retain earlier editions. From the project
+root, run `python3 scripts/build.py` to rebuild both pages. Only this project
+publishes them. The existing `skinparade` counter and the `sharewareshelf`
+counter stay separate so Admin can show each section and combine the totals.
+
 
 ## [The floppy test](https://coolcode.ca/sharewareshelf/#disk=1&edition=2026-12-24)
 

@@ -186,6 +186,18 @@ with sync_playwright() as pl:
         assert page.is_disabled('#smallDisk') and page.is_disabled('#bigDisk')
         page.click('#reset')
         fits()
+        page.locator('#picks button',has_text='ICQ Pro').click()
+        assert page.get_attribute('#skinMix','href')=='./skinparade/#a=ICQ&b=Messenger'
+        page.click('#skinMix')
+        page.wait_for_function("document.querySelector('#ac').textContent==='9'")
+        assert page.inner_text('#bc')=='9'
+        assert page.get_attribute('body','data-tool-id')=='skinparade'
+        assert page.locator('script[src="/assets/tool-metrics.js"]').count()==1
+        assert page.get_attribute('link[rel="canonical"]','href')=='https://coolcode.ca/sharewareshelf/skinparade/'
+        fits()
+        page.click('#toHost')
+        page.wait_for_selector('#skinMix')
+        assert page.get_attribute('body','data-tool-id')=='sharewareshelf'
         assert not errors,errors
         page.close()
     browser.close()

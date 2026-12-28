@@ -1,0 +1,12 @@
+{
+  "mixes": [
+    ["Team Fortress", "Half Life"],
+    ["Quake", "Doom"],
+    ["Metallica", "Linkin Park"],
+    ["Netscape", "Linux"],
+    ["Blue", "Red"]
+  ],
+  "playlistLimit": 100,
+  "pageSize": 10,
+  "sample": "winampskin_Team_Fortress_Classic"
+}
