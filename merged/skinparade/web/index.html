@@ -12,30 +12,24 @@
 {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-<header><a href="https://coolcode.ca/">← CoolCode</a><button id="openDays">Archive calendar</button><a href="#playlist">My playlist</a><a href="#notes">Source notes</a></header>
 <nav class="section-tabs" aria-label="Shareware Shelf sections"><a id="toHost" href="../">Tucows downloads</a><span aria-current="page">Winamp skins</span></nav>
 <main>
-<div class="mast"><div><div class="tiny">Shareware Shelf &nbsp; / &nbsp; Winamp</div>
-<h1>{{TITLE}}</h1></div><div class="badge"><span id="size">106,369 </span><small>archive entries</small></div></div>
-<p class="intro">Find the face you put on your MP3 player. Compare two searches and save a playlist of designs to revisit.</p>
-{{COMMITMENTS}}
-<div class="old-web-links" role="navigation" aria-label="Internet history" style="display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:.6rem 0 .85rem;font-size:.9rem;font-weight:700;line-height:1.5">
-  <a href="https://coolcode.ca/topics/what-happened-to-old-websites/">Old Web Explorer</a>
-  <a href="https://coolcode.ca/topics/what-happened-to-old-websites/#evening=1999">Spend an evening in 1999 <span aria-hidden="true">→</span></a>
-</div>
+<div class="mast"><h1>Compare Winamp skins</h1><div class="badge"><span id="size">106,369 </span><small>entries · <span id="capture"></span></small></div></div>
 <section id="deck" aria-label="Compare Winamp titles">
-<div class="bar"><b>SP–01 &nbsp; / &nbsp; Title mixer</b><a href="#a=Team+Fortress&amp;b=Half+Life" id="share">Link to this mix ↗</a></div>
+<div class="bar"><b>{{TITLE}}</b><a href="#a=Team+Fortress&amp;b=Half+Life" id="share">Share this mix ↗</a></div>
 <form id="compare">
-<label class="left"><span>Channel A</span><input id="a" type="search" value="Team Fortress" maxlength="70" autocomplete="off"><output id="ac" for="a"></output></label>
-<label class="right"><span>Channel B</span><input id="b" type="search" value="Half Life" maxlength="70" autocomplete="off"><output id="bc" for="b"></output></label>
+<label class="left"><span>Title A · matches</span><input id="a" type="search" placeholder="Word or phrase" value="Team Fortress" maxlength="70" autocomplete="off"><output id="ac" for="a"></output></label>
+<label class="right"><span>Title B · matches</span><input id="b" type="search" placeholder="Word or phrase" value="Half Life" maxlength="70" autocomplete="off"><output id="bc" for="b"></output></label>
 <button>Compare ▶</button>
 </form>
-<div id="presets"></div>
 <div class="screen">
-<div class="spread"><h2>Matching titles by archive year</h2><span id="status" role="status">Opening archive…</span></div>
+<div class="spread"><span id="status" role="status">Opening archive…</span><button id="viewTitles">See titles ↓</button></div>
+<h2>Matches by archive year</h2>
 <div id="chart"></div>
 <div class="spread"><span id="caption">Pick a year to filter the results.</span><button id="reset">All years</button></div>
 </div>
+<nav class="shortcuts" aria-label="Explore the archive"><button id="openDays">Archive calendar</button><a href="#playlist">My playlist</a><a href="#notes">Source notes</a></nav>
+<div id="presets"></div>
 <div class="swatch">
 <div><div class="tiny">Colour sampler &nbsp; / &nbsp; <span id="sampleCount">13</span> designs</div><select id="sample" aria-label="Choose a design for the colour sampler"></select><button id="sampleDay" class="dateButton"></button></div>
 <div><div id="paint"></div><small id="pigment" aria-live="polite">Select a colour for its share of the thumbnail.</small></div>
@@ -44,7 +38,7 @@
 </section>
 <div class="spread mixFoot"><p class="note">Years show when entries went public. Select a record date to browse that day.</p>
 <button id="mixDate" hidden></button></div>
-<section id="records">
+<section id="records" tabindex="-1">
 <div class="spread"><h2>Matching records</h2><button id="shuffle">Shuffle results ⇄</button></div>
 <div id="tabs" aria-label="Filter the title matches" role="group"></div>
 <div class="spread"><p id="total" role="status"></p><label>Sort <select id="sort"><option hidden disabled value="shuffle" id="random">Shuffled</option><option value="title" selected>Title</option><option value="new">Newest at archive</option><option value="old">Oldest at archive</option></select></label></div>
@@ -62,17 +56,6 @@
 <div class="calRank"><select id="rankedDay"></select><button id="peakDay">Busiest</button></div></div>
 </div>
 <div class="calBody">
-<div class="calMonth">
- <div class="calNav">
-  <button id="monthPrev" aria-label="Previous active month"></button>
-  <select id="month" aria-label="Archive month"></select>
-  <button id="monthNext" aria-label="Next active month"></button>
- </div>
- <div class="monthSummary"><button id="firstDay">Earliest</button><div id="monthInfo"></div><button id="lastDay">Latest</button></div>
- <div class="week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
- <div id="days" role="group" aria-label="Record counts by UTC date"></div>
- <div class="legend"><span>1–99</span><span>100–999</span><span>1,000+</span><span>In this mix</span></div>
-</div>
 <div class="calStats">
  <div class="calNav">
   <button id="dayPrev" aria-label="Previous active day"></button>
@@ -89,6 +72,17 @@
  <p id="dayWarning">Choose which titles to show. Community uploads may include mature content.</p>
  <div class="dayActions"><button id="showMix" aria-controls="dayResults" aria-describedby="dayWarning"></button>
  <button id="showDay" aria-controls="dayResults" aria-describedby="dayWarning"></button></div>
+</div>
+<div class="calMonth">
+ <div class="calNav">
+  <button id="monthPrev" aria-label="Previous active month"></button>
+  <select id="month" aria-label="Archive month"></select>
+  <button id="monthNext" aria-label="Next active month"></button>
+ </div>
+ <div class="monthSummary"><button id="firstDay">Earliest</button><div id="monthInfo"></div><button id="lastDay">Latest</button></div>
+ <div class="week" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+ <div id="days" role="group" aria-label="Record counts by UTC date"></div>
+ <div class="legend"><span>1–99</span><span>100–999</span><span>1,000+</span><span>In this mix</span></div>
 </div>
 </div>
 <div class="samples" hidden><b>In the colour sampler</b><div id="daySamples"></div></div>
@@ -109,6 +103,13 @@
 </section>
 <section id="notes">
 <h2>How to read the display</h2>
+<p class="intro">Find the face you put on your MP3 player. Compare two searches and save a playlist of designs to revisit.</p>
+{{COMMITMENTS}}
+<div class="old-web-links" role="navigation" aria-label="Internet history" style="display:flex;flex-wrap:wrap;gap:.35rem 1rem;margin:.6rem 0 .85rem;font-size:.9rem;font-weight:700;line-height:1.5">
+  <a href="https://coolcode.ca/topics/what-happened-to-old-websites/">Old Web Explorer</a>
+  <a href="https://coolcode.ca/topics/what-happened-to-old-websites/#evening=1999">Spend an evening in 1999 <span aria-hidden="true">→</span></a>
+</div>
+
 <p>CoolCode captured all 106,369 records returned by the <a href="https://archive.org/details/winampskins">Internet Archive Winamp Skins collection</a> on 24 December 2026. A record can hold a pack, a variant or a duplicate. Archive publication dates come from the UTC <code>publicdate</code> field. The chart skips years with no archive entries and scales both channels to the same maximum.</p>
 <p>Search matches a sequence of characters anywhere in the title after removing the common “Winamp Skin: ” prefix. It ignores case and accents and treats punctuation and underscores as spaces. “Red” also matches “infrared”. Leave a channel blank to search just one. A title matching both counts on each channel and appears once in the combined list.</p>
 <p>The calendar counts all records, regardless of the mixer’s year and channel filters. Months and days without entries are skipped by the navigation arrows. Choosing a month selects its busiest day. On a calendar date, use the left and right arrow keys to move between active days. Ties share a rank and appear in date order. A dot marks days that match either title search. The five-day total includes days with zero records. The day link shares the date and title searches. It omits revealed titles, local filters and the playlist.</p>
@@ -118,5 +119,5 @@
 <nav aria-label="Related tools"><a href="../#item=tucows_193563_Winamp&amp;speed=56&amp;eff=100">Time Winamp at 56 kbps →</a><a href="/webhistory/pluginera/">Plugin Era ↗</a><a href="/webhistory/directorydays/">Directory Days ↗</a></nav>
 <!-- common-use-links -->
 </main>
-<footer><a href="{{SOURCE_URL}}">Source and methods ↗</a>{{ISSUE_LINK}}</footer>
+<footer><a href="https://coolcode.ca/">← CoolCode</a><a href="{{SOURCE_URL}}">Source and methods ↗</a>{{ISSUE_LINK}}</footer>
 </body></html>

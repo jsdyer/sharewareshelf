@@ -1,6 +1,6 @@
 import {mixes} from './skin-mixes.mjs'
 import {folderBrowser} from './folders.mjs'
-import {mixedPackages,diskBytes,boundaries,index,search,seconds,duration,originals,previews,queueTotals,distribution,coverage,byteLimit,exportTimes} from './model.mjs'
+import {mixedPackages,diskBytes,boundaries,index,search,titleMatchesFirst,seconds,duration,originals,previews,queueTotals,distribution,coverage,byteLimit,exportTimes} from './model.mjs'
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-CA')
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n}
 const get=async key=>{const r=await fetch('./data/'+key+'.json');if(!r.ok)throw Error(key);return r.json()}
@@ -9,6 +9,7 @@ let generation=0
 function setup(cfg,d,supplement,folders){
  const version=++generation
  const basket=[], unmatched=new Set(supplement.unmatched)
+ $('snapshot').textContent='Snapshot · '+d.edition
  const params=new URLSearchParams(location.hash.slice(1))
  const records=index(d.items,d.files),byId=new Map(records.map(r=>[r.id,r]))
  const speed=$('speed'),eff=$('eff'),input=$('bytes'),size=cfg.pageSize
@@ -93,6 +94,7 @@ function setup(cfg,d,supplement,folders){
  }
  function browse(mode){
   $('sized').value=mode;apply()
+  $('library').open=$('refine').open=true
   $('directory').scrollIntoView({block:'start'})
  }
  $('fits').onclick=()=>browse('fit')
@@ -109,12 +111,11 @@ function setup(cfg,d,supplement,folders){
  $('batchSpeed').onchange=()=>{speed.value=$('batchSpeed').value;dial()}
  $('goQueue').onclick=e=>{e.preventDefault();$('batch').scrollIntoView({block:'start'})}
  $('showTimed').onclick=()=>{
-  reset();$('sized').value='yes';filter()
-  $('directory').scrollIntoView({block:'start'});$('q').focus({preventScroll:true})
+  reset();browse('yes');$('q').focus({preventScroll:true})
  }
  const timed=records.filter(x=>x.file)
  const builtIn=new Set(timed.map(r=>r.id))
- $('showTimed').textContent='Browse '+fmt(timed.length)+' timed items ↓'
+ $('showTimed').textContent='Browse '+fmt(timed.length)+' timed items ↑'
  $('coverage').textContent=d.edition+' · '+fmt(records.length)+' software items, including '+fmt(records.filter(x=>!x.date).length)+' without dates. Built-in times cover '+fmt(timed.reduce((n,r)=>n+r.files.length,0))+' files across '+fmt(timed.length)+' items.'
  const pictured=records.filter(r=>!r.file&&r.previews.length)
  const checked=timed.length+unmatched.size
@@ -223,7 +224,7 @@ function setup(cfg,d,supplement,folders){
   const bytes=own?input.valueAsNumber:selected.file?.[1]
   const t=seconds(bytes,+speed.value,+eff.value)
   if(!$('childLink').hidden)$('childLink').href='#'+new URLSearchParams({folders:selected.id,edition:d.edition,speed:speed.value,eff:eff.value})
-  $('type').textContent=own?'Custom size':selected.file?'Selected file':'No verified size'
+  $('type').textContent=own?'Custom size':selected.file?'Estimated download':'No verified size'
   $('time').textContent=duration(t)
   $('fileDisks').textContent=t?'On disk · '+media(bytes):''
   $('stub').hidden=own||!bytes||bytes>=1024
@@ -254,14 +255,18 @@ function setup(cfg,d,supplement,folders){
    skinLink.href='./skinparade/#'+new URLSearchParams({a,b})
    skinLink.textContent='Compare Winamp skins · '+a+' vs '+b+' →'
   }
-  $('date').textContent=r.date?'Archive date · '+r.date:'No date in the archive record'
+  $('date').textContent=r.date?'Item date · '+r.date:'No date in the archive record'
   $('tags').textContent=[...new Set(r.tags.filter(tag=>tag.toLowerCase()!==r.title.toLowerCase()))].slice(0,4).join(' / ')||'No further subject tags'
   controls()
   $('record').href='https://archive.org/details/'+encodeURIComponent(r.id)
   $('meta').href='https://archive.org/metadata/'+encodeURIComponent(r.id)
   document.querySelectorAll('button[data-id]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.id===r.id)))
   dial()
-  if(scroll){$('title').focus({preventScroll:true});$('machine').scrollIntoView({block:'start'})}
+  if(scroll){
+   $('library').open=false
+   $('title').focus({preventScroll:true})
+   $('directory').scrollIntoView({block:'start'})
+  }
  }
  function makeButton(r,brief){
   const b=el('button','');b.dataset.id=r.id;b.onclick=()=>select(r)
@@ -274,7 +279,8 @@ function setup(cfg,d,supplement,folders){
  $('picks').replaceChildren(...cfg.featured.map(id=>byId.get(id)).filter(Boolean).map(r=>makeButton(r,true)))
  function paginate(){
   $('shelf').replaceChildren(...matches.slice(offset,offset+size).map(r=>makeButton(r,false)))
-  if(!matches.length)$('shelf').append(el('p','No items found. Try a broader name or clear the filters.'))
+  $('shelf').scrollTop=0
+  if(!matches.length)$('shelf').append(el('p','No matches in this Tucows snapshot. Try a shorter name or clear filters.'))
   $('prev').disabled=!offset;$('next').disabled=offset+size>=matches.length
   $('random').disabled=!matches.length
   $('csv').disabled=!matches.some(r=>r.file)
@@ -317,9 +323,13 @@ function setup(cfg,d,supplement,folders){
   }))
   if(focused)$('bands').querySelector('[data-minutes="'+focused+'"]')?.focus({preventScroll:true})
   matches=mode==='split'?mixed:diskMode?coverage(group,mode==='disk'?'fit':'long',capacity):!limit&&['fit','long'].includes(mode)?[]:coverage(group,mode,limit)
-  $('total').textContent=fmt(matches.length)+' of '+fmt(records.length)+' items'+(['fit','long'].includes(mode)&&limit?' · '+(mode==='fit'?'up to ':'over ')+minutes+' min at '+fmt(rate)+' kbps · '+e+'%':'')
+  if(!mode)matches=titleMatchesFirst(matches,$('q').value,cfg.featured)
+  const count=matches.length===records.length?fmt(records.length):fmt(matches.length)+' of '+fmt(records.length)
+  $('total').textContent=count+' items'+(['fit','long'].includes(mode)&&limit?' · '+(mode==='fit'?'up to ':'over ')+minutes+' min at '+fmt(rate)+' kbps · '+e+'%':'')
   if(mode==='split')$('total').textContent+=' · select a title to switch files at the '+fmt(capacity)+'-byte limit'
   else if(diskMode)$('total').textContent+=' · '+(mode==='disk'?'up to ':'over ')+fmt(capacity)+' bytes'
+  const active=['year','subject','sized'].filter(id=>$(id).value).length
+  $('refine').querySelector('summary').textContent=active?'Filters ('+active+')':'Filters'
   offset=0;paginate()
  }
  function filter(){
@@ -329,9 +339,19 @@ function setup(cfg,d,supplement,folders){
  }
  function reset(){for(const id of ['sized','subject','year','q'])$(id).value='';filter()}
  $('random').onclick=()=>select(matches[Math.floor(Math.random()*matches.length)])
- $('reset').onclick=reset
- for(const id of ['subject','year','q'])$(id).oninput=filter
+ $('reset').onclick=()=>{reset();$('q').focus()}
+ for(const id of ['subject','year'])$(id).oninput=filter
  $('sized').oninput=apply
+ $('q').oninput=()=>{filter();$('library').open=true}
+ $('find').onsubmit=e=>{
+  e.preventDefault()
+  const q=$('q').value.trim().toLowerCase()
+  const exact=matches.find(r=>r.title.toLowerCase()===q)
+  if(q&&(exact||matches.length===1)){select(exact||matches[0]);return}
+  $('library').open=true
+  if(matches.length)$('shelf').firstChild.focus()
+  else $('q').focus()
+ }
  for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{offset+=step*size;paginate();$('shelf').scrollIntoView({block:'start'});$('shelf').firstChild.focus({preventScroll:true})}
  speed.onchange=eff.onchange=input.oninput=dial
  for(const pair of params.getAll('variant')){
@@ -344,14 +364,19 @@ function setup(cfg,d,supplement,folders){
  speed.value=cfg.rates.includes(+params.get('speed'))?+params.get('speed'):cfg.defaultRate
  eff.value=['65','80','90','100'].includes(params.get('eff'))?params.get('eff'):'100'
  select(byId.get(params.get('item'))||byId.get(cfg.featured[0])||records[0],false)
+ $('q').disabled=$('search').disabled=false
+ $('library').open=$('refine').open=false
  if(params.has('minutes')||params.has('disk')||params.has('all')){
   for(const key of ['q','year','subject','sized']){
    const node=$(key),value=params.get(key)||''
    node.value=key==='q'?value.slice(0,160):[...node.options].some(o=>o.value===value)?value:''
   }
   filter()
+  $('refine').open=['year','subject','sized'].some(id=>$(id).value)
+  $('library').open=$('refine').open||Boolean($('q').value)
   $(params.has('all')?'marathon':params.get('view')==='disk'||!params.has('minutes')?'floppy':'budget').scrollIntoView({block:'start'})
  }else reset()
+ if(opened&&!params.has('minutes')&&!params.has('disk')&&!params.has('all')&&scrollY>0)$('directory').scrollIntoView({block:'start'})
  if($('folders').open)$('folders').scrollIntoView({block:'start'})
  const key=params.get('queue')
  if(Object.hasOwn(cfg.queues,key)){

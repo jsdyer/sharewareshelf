@@ -17,12 +17,13 @@ function button(text,fn,cls=''){
 async function start(){
  const res=await fetch('./data/skins.json')
  if(!res.ok)throw Error('Index unavailable')
- const {rows,palettes}=await res.json(),items=catalogue(rows)
+ const {edition,rows,palettes}=await res.json(),items=catalogue(rows)
  const years=new Set(rows.map(r=>r[2].slice(0,4)))
  const settings=await (await fetch('./data/settings.json')).json()
  const {mixes:sets,playlistLimit:limit,pageSize:step,sample:initial}=settings
  $('limit').textContent=num(limit)
  $('size').textContent=num(items.length)+' '
+ $('capture').textContent=edition
  $('sampleCount').textContent=Object.keys(palettes).length
  const saved=new Map(),samples=items.filter(i=>Object.hasOwn(palettes,i.id))
  let state,results,shown,page=0,routing=false
@@ -107,7 +108,7 @@ async function start(){
   const {A,B,both,bins}=results
   $('ac').textContent=num(A)
   $('bc').textContent=num(B)
-  $('status').textContent=num(results.hits.length)+' unique records · '+num(both)+' in both'
+  $('status').textContent=results.hits.length?num(results.hits.length)+' unique records · '+num(both)+' in both':'No matches. Try a shorter word or pick a pair below.'
   const max=Math.max(1,...bins.flatMap(y=>[y.a,y.b]))
   $('chart').replaceChildren(...bins.map(bin=>{
    const b=button('',()=>{state.year=state.year===bin.year?'':bin.year;highlight()},'column')
@@ -167,6 +168,10 @@ async function start(){
   e.preventDefault()
   state={a:$('a').value.trim(),b:$('b').value.trim(),year:'',side:'all'}
   draw()
+ }
+ $('viewTitles').onclick=()=>{
+  $('records').focus({preventScroll:true})
+  $('records').scrollIntoView({block:'start'})
  }
  $('sort').onchange=refresh
  $('reset').onclick=()=>{state.year='';highlight()}

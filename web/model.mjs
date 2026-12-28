@@ -23,6 +23,19 @@ export function search(records,{query='',year='',subject='',sized=false,order=''
  return matches
 }
 
+// Keep all matches. For duplicate titles, show the featured package first.
+export function titleMatchesFirst(rows,query,featured){
+ const q=query.trim().toLowerCase()
+ if(!q)return rows
+ const picks=[],exact=[],others=[]
+ for(const row of rows){
+  if(row.title.toLowerCase()!==q)others.push(row)
+  else if(featured.includes(row.id))picks.push(row)
+  else exact.push(row)
+ }
+ return picks.concat(exact,others)
+}
+
 // An archive item's total also counts previews and administrative files.
 // The same allowlist is used by the offline indexer and the optional lookup.
 const packageName=/\.(exe|zip|sitx?|bin|gz|tgz|tar|bz2|tbz2?|xz|7z|rar|hqx|dmg|sea|cpt|rpm|deb|jar|cab|msi|prc|pdb|sis|ipk|lzh|lha|arj|ace|pkg|xpi|wsz|wal|z|ani|cur|ico|scr|c|lnw|pl|iso|sh)$/i

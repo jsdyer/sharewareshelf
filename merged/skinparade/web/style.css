@@ -1,26 +1,26 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--lime:#ceff7c;--orange:#ffaf82;--ink:#15132a;--line:#555273;--fog:#c3c1df;--mono:ui-monospace,Consolas,monospace}
 body{margin:0;color:#fbf9ff;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(ellipse 80% 42% at 30% 0,#322850,transparent),#131224}
-main,header,footer{max-width:1080px;width:94%;margin:auto}
-header,footer,nav,.spread,.bar,.mast,#presets,#tabs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-header,footer,nav{padding:22px 0}
-header a:first-child{margin-right:auto}
+main,footer{max-width:1080px;width:94%;margin:auto}
+footer,nav,.spread,.bar,.mast,#presets,#tabs{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer,nav{padding:22px 0}
+.shortcuts{padding:12px 24px 0;justify-content:flex-start;font-size:.9rem;gap:8px 18px}
 a{color:#ded6ff;text-underline-offset:4px;overflow-wrap:anywhere}
 a:hover{color:var(--lime)}
 .tiny,.bar,.badge,output,.screen,.entry time,.entry small,.note{font-family:var(--mono)}
 .tiny,.bar{font-size:.83rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
 .tiny{color:#d2c9ff}
 h1,h2,p{margin:0}
-h1{font-size:clamp(3rem,7vw,5.1rem);letter-spacing:-.075em;font-weight:920;line-height:1.1;font-style:italic}
+h1{font-size:clamp(1.65rem,5vw,3rem);letter-spacing:-.055em;font-weight:920;line-height:1.1;font-style:italic}
 h2{font-size:1.5rem;letter-spacing:-.04em}
-.mast{padding-top:15px}
-.badge{font-size:1.9rem;color:var(--lime);line-height:1.25;text-align:right}
+.mast{padding-top:12px;gap:6px}
+.badge{font-size:1.35rem;color:var(--lime);line-height:1.25;text-align:right}
 .badge small{font-size:.9rem;display:block;color:#eee}
 .intro{font-size:1.15rem;margin-top:15px;max-width:830px}
 [data-coolcode-commitments],.note,#playlist p,#notes p{color:var(--fog);margin:12px 0 18px}
 .note{font: .95rem/1.6 system-ui,sans-serif}
 section{border:1px solid var(--line);border-radius:15px;background:#211f37;padding:clamp(13px,3vw,26px);margin:24px auto 14px;scroll-margin-top:15px}
-#deck{border:2px solid #8d86b3;box-shadow:0 7px #080714,inset 0 1px #eee;background:linear-gradient(110deg,#393658,#26243e 80%);padding:0}
+#deck{margin-top:12px;border:2px solid #8d86b3;box-shadow:0 7px #080714,inset 0 1px #eee;background:linear-gradient(110deg,#393658,#26243e 80%);padding:0}
 .bar{border-radius:13px 13px 0 0;color:#171633;background:linear-gradient(#e9e5ff,#afa6d6);padding:11px 24px}
 .bar b:before{content:'●';color:#4c4179;margin-right:10px}
 .bar a{color:inherit;text-transform:none;letter-spacing:.01em;padding:3px}
@@ -40,10 +40,10 @@ button:enabled:hover,button[aria-pressed=true]{color:#fefefe;border-color:#e3ddf
 .left{color:var(--lime)}
 .right{color:var(--orange)}
 #presets,#tabs{justify-content:start;gap:8px}
-#presets{padding:16px 24px}
+#presets{padding:16px 24px 0}
 #presets button{font-size:.85rem;min-height:36px;padding:5px 11px}
-.screen{padding:16px 20px;margin:0 23px;border:2px solid #121020;box-shadow:inset 0 4px 8px #02020a,0 1px #918cb8;border-radius:10px;background:#0a111d;color:#d7dfef;font-size:.9rem}
-.screen h2{font-size:1rem;letter-spacing:0}
+.screen{padding:16px 20px;margin:16px 23px 0;border:2px solid #121020;box-shadow:inset 0 4px 8px #02020a,0 1px #918cb8;border-radius:10px;background:#0a111d;color:#d7dfef;font-size:.9rem}
+.screen h2{margin-top:12px;font-size:1rem;letter-spacing:0}
 #chart{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:10px 0}
 .column{padding:6px 2px;background:transparent;border:1px solid transparent;color:inherit;font-family:var(--mono);font-size:.94rem}
 .column span{display:block}
@@ -76,7 +76,12 @@ button:enabled:hover,button[aria-pressed=true]{color:#fefefe;border-color:#e3ddf
  .entry time{grid-column:2}
 }
 @media(max-width:540px){
- header,.bar{font-size:.82rem}
+ .shortcuts,.bar{font-size:.82rem}
+ .shortcuts{padding:12px 13px 0;gap:5px 12px}
+ .shortcuts button{font-size:inherit;padding-inline:8px}
+ .bar{gap:4px}
+ .bar a{padding:0}
+ #viewTitles{width:100%}
  .badge{text-align:left;font-size:1.1rem}
  .badge small{display:inline}
  #compare,.swatch{grid-template-columns:minmax(0,1fr);padding:13px}
@@ -114,7 +119,7 @@ button:enabled:hover,button[aria-pressed=true]{color:#fefefe;border-color:#e3ddf
 .calSelect label{display:block;font-size:14px;margin-bottom:3px;color:#dfdaff}
 .calRank,.dayActions,.calBody,.calNav,.week,#days,.dayChannels{display:grid;gap:8px}
 .calRank{grid-template-columns:minmax(0,1fr) auto}
-.calBody{margin-top:18px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:22px}
+.calBody{margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:start;gap:22px}
 .calMonth{background:#0a111d;border:2px solid #121020;box-shadow:inset 0 4px 8px #02020a,0 1px #918cb8;border-radius:10px;padding:14px 16px}
 .calNav{grid-template-columns:42px minmax(0,1fr) 42px;align-items:center}
 .calNav button{padding:8px}
@@ -176,8 +181,6 @@ button:enabled:hover,button[aria-pressed=true]{color:#fefefe;border-color:#e3ddf
  .entry time{white-space:nowrap}
 }
 @media(max-width:540px){
- header{gap:7px 11px;justify-content:space-between;font-size:14px}
- header a:first-child{margin-right:0}
  .calInner{padding:14px 10px}
  .calSub{font-size:14px}
  .calSelect select{font-size:clamp(12px,3.85vw,15px);padding:4px}
@@ -203,7 +206,7 @@ button:enabled:hover,button[aria-pressed=true]{color:#fefefe;border-color:#e3ddf
  .entry{break-inside:avoid}
 }
 
-.section-tabs{width:min(94%,1080px);display:flex;gap:0;flex-wrap:nowrap;justify-content:start;align-items:stretch;margin:14px auto 0;padding:0;font:700 .94rem/1.25 system-ui,sans-serif}
+.section-tabs{width:min(94%,1080px);display:flex;gap:0;flex-wrap:nowrap;justify-content:start;align-items:stretch;margin:8px auto 0;padding:0;font:700 .94rem/1.25 system-ui,sans-serif}
 .section-tabs>*{flex:0 1 auto;text-align:center;display:grid;place-items:center;min-height:44px;padding:8px 15px;border:2px solid var(--lime)}
 .section-tabs>:first-child{border-radius:8px 0 0 8px}
 .section-tabs>:last-child{border-radius:0 8px 8px 0;border-left:0}

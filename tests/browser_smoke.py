@@ -25,10 +25,27 @@ with sync_playwright() as pl:
         page.wait_for_selector('main h1')
         def fits():
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
-        page.wait_for_selector('#shelf button')
+        page.wait_for_selector('#q:enabled')
+        def reveal(node):
+            if not page.locator(node).evaluate('el=>el.open'):
+                page.click(node+' > summary')
+        assert page.locator('#shelf button').first.is_hidden()
+        assert page.locator('#q').bounding_box()['y']<240
+        assert page.locator('#time').bounding_box()['y']<570
         assert page.inner_text('#time')=='10 min 53 s'
         page.screenshot(path=f'browser-checks/home-{width}.png',full_page=True)
         fits()
+        page.fill('#q','Netscape')
+        assert page.locator('#shelf button').first.get_attribute('data-id')=='tucows_193763_Netscape'
+        page.press('#q','Enter')
+        assert page.inner_text('#title')=='Netscape'
+        assert page.locator('#title').evaluate('el=>el===document.activeElement')
+        assert page.locator('#shelf button').first.is_hidden()
+        page.fill('#q','Winamp')
+        page.click('#search')
+        assert 'item=tucows_193563_Winamp' in page.get_attribute('#link','href')
+        reveal('#library')
+        page.click('#reset')
         page.click('#goBudget')
         assert ' of ' in page.inner_text('#fitCount')
         page.select_option('#budgetSpeed','53.2')
@@ -51,8 +68,11 @@ with sync_playwright() as pl:
         page.select_option('#budgetEff','100')
         page.click('#showTimed')
         assert page.input_value('#sized')=='yes'
+        reveal('#library')
+        reveal('#refine')
         page.select_option('#sized','large')
         assert 'Timed' in page.locator('#shelf button').first.inner_text()
+        reveal('#library')
         page.click('#reset')
         page.get_by_role('button',name='MSN Messenger',exact=True).first.click()
         assert page.locator('#variant option').count()>=2
@@ -62,11 +82,14 @@ with sync_playwright() as pl:
         assert 'Netscape' in page.inner_text('#title')
         page.select_option('#speed','14.4')
         assert '3 h' in page.inner_text('#time')
+        reveal('#library')
+        reveal('#refine')
         page.select_option('#sized','yes')
         page.fill('#q','Winamp')
         assert page.locator('#shelf button').count()>=2
         page.fill('#q','absentzz998833')
         assert page.locator('#random').is_disabled()
+        reveal('#library')
         page.click('#reset')
         page.click('#next')
         page.click('#preset')
@@ -85,13 +108,15 @@ with sync_playwright() as pl:
         page.click('#queue button')
         assert page.locator('#queue li').count()==3
         page.click('#clear')
+        reveal('#library')
+        reveal('#refine')
         page.select_option('#sized','preview')
         page.locator('#shelf button').first.click()
         assert 'Original image only' in page.inner_text('#previewFiles')
         assert page.is_disabled('#enqueue')
         fits()
         assert page.inner_text('#time')=='—'
-        page.click('summary')
+        page.click('#custom > summary')
         page.fill('#bytes','14400')
         assert page.inner_text('#time')=='8 s'
         calls=[]
@@ -112,12 +137,16 @@ with sync_playwright() as pl:
         assert page.inner_text('#time')=='1 s' and 'file=y.exe' in page.get_attribute('#link','href')
         page.click('#enqueue')
         assert 'y.exe' in page.inner_text('#queue')
+        reveal('#library')
         page.click('#reset')
         page.fill('#q','y.exe')
         assert page.locator('#shelf button').count()>0
+        reveal('#library')
         page.click('#reset')
         page.unroute('https://archive.org/**')
         page.route('https://archive.org/**',lambda route:route.fulfill(status=503,headers={'access-control-allow-origin':'*'}))
+        reveal('#library')
+        reveal('#refine')
         page.select_option('#sized','preview')
         page.locator('#shelf button').first.click()
         assert 'Original image only' in page.inner_text('#previewFiles')
@@ -130,6 +159,7 @@ with sync_playwright() as pl:
         page.goto('http://127.0.0.1:%d/#minutes=5&speed=53.2&eff=90&edition=2026-12-24&sized=fit'%server.server_port)
         page.wait_for_function("document.querySelector('#sized').value==='fit'")
         assert page.inner_text('#fitCount')==before
+        assert page.locator('#sized').is_visible()
         fits()
         page.goto('http://127.0.0.1:%d/#folders=tucows_10852_Lotto3a&inside=Pong&edition=2026-12-24'%server.server_port)
         page.wait_for_function("document.querySelector('#folders').open && document.querySelector('#inside').value==='Pong'")
@@ -147,6 +177,8 @@ with sync_playwright() as pl:
         page.wait_for_selector('#handy')
         assert '89,019 bytes' in page.inner_text('#filename')
         assert page.inner_text('#time')=='13 s'
+        assert page.locator('#time').bounding_box()['y']<570
+        assert page.inner_text('#title')=='HandyShopper'
         assert page.get_attribute('#handy a','href').endswith('/handyshopper.zip/')
         page.goto('http://127.0.0.1:%d/#disk=1&edition=2026-12-24'%server.server_port)
         page.wait_for_function("document.querySelector('#diskCount').textContent.includes('19,163')")
@@ -184,6 +216,7 @@ with sync_playwright() as pl:
         assert 'disk=2' in page.get_attribute('#diskLink','href')
         page.fill('#q','987654ZZZnothing')
         assert page.is_disabled('#smallDisk') and page.is_disabled('#bigDisk')
+        reveal('#library')
         page.click('#reset')
         fits()
         page.locator('#picks button',has_text='ICQ Pro').click()

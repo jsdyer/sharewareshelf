@@ -30,8 +30,8 @@ export function mountCalendar(items,settings,{el,record,route,samples,inspect}){
   $('day'+name).onclick=()=>pick(dates[day.index+step])
  }
  $('peakDay').onclick=()=>pick(ranked[0].date)
- $('firstDay').onclick=()=>pick(dates[0])
- $('lastDay').onclick=()=>pick(dates.at(-1))
+ $('firstDay').onclick=()=>open(dates[0])
+ $('lastDay').onclick=()=>open(dates.at(-1))
  $('days').onkeydown=event=>{
   const i=days.get(event.target.dataset.date)?.index
   const next={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:dates.length-1}[event.key]
@@ -106,7 +106,11 @@ export function mountCalendar(items,settings,{el,record,route,samples,inspect}){
      cell.dataset.date=key
      cell.dataset.level=count>=1000?3:count>=100?2:1
      cell.append(el('b',num(count)))
-     cell.onclick=()=>pick(key)
+     cell.onclick=event=>{
+      pick(key)
+      // Reveal the answer above a stacked grid, but keep arrow navigation in the grid.
+      if(event.detail&&$('dayNumber').getBoundingClientRect().top<0)jump('calendar')
+     }
     }else cell.setAttribute('aria-label',pretty(key)+' · No records')
     return cell
    }))

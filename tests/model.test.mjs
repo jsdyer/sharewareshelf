@@ -1,4 +1,4 @@
-import {seconds,duration,index,search} from '../web/model.mjs'
+import {seconds,duration,index,search,titleMatchesFirst} from '../web/model.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 test('line rate in bits, ceil, overhead and missing data',()=>{
@@ -44,4 +44,9 @@ test('size order ignores unknown sizes without reordering the full catalogue',()
  assert.deepEqual(search(records,{order:'large'}).map(x=>x.id),['c','a'])
  assert.deepEqual(search(records,{order:'small'}).map(x=>x.id),['a','c'])
  assert.deepEqual(search(records,{}).map(x=>x.id),['a','b','c'])
+})
+test('exact title and featured package come first without dropping other versions',()=>{
+ const rows=index([['a','My Player','',[]],['b','Player','',[]],['c','PLAYER','',[]]],{})
+ assert.deepEqual(titleMatchesFirst(rows,' Player ',['c']).map(r=>r.id),['c','b','a'])
+ assert.deepEqual(titleMatchesFirst(rows,'',[]).map(r=>r.id),['a','b','c'])
 })

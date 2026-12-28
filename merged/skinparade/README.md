@@ -6,6 +6,14 @@
 Open the archive calendar at February 28, 2019. That day alone accounts for 14,317 Winamp records. Choose Mix matches to see the two Team Fortress and six Half Life titles among them. Add Team Fortress Classic to your playlist, then save the CSV to keep its archive link.
 <!-- /coolcode:guide -->
 
+## Compare titles
+
+Edit the two title searches at the top and press Enter or choose Compare.
+Leave either field blank to search one term. The counts and archive years stay
+with the searches. See titles goes to the matching records while keeping the
+shared mix URL intact. A calendar link opens on the day’s record count and mix
+before the month grid, with the title list available on request.
+
 ## Find the busy days
 
 [February 28, 2019](https://coolcode.ca/sharewareshelf/skinparade/#day=2019-02-28) was the busiest of 627 UTC publication dates in the edition. The 14,317 records that went public that day account for 13.5% of the collection. Step back through February 27, 26, 25 and 24 to find another 4,858, 3,641, 9,472 and 11,000 entries. Those five days account for **43,288 records**, or 40.7% of the full collection. The dates describe archive activity. A bulk post can contain artwork made years apart.

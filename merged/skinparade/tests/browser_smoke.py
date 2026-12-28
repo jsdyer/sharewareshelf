@@ -21,6 +21,10 @@ with sync_playwright() as pw:
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
         expect(p.locator('#ac')).to_have_text('5')
         expect(p.locator('#bc')).to_have_text('44')
+        assert p.locator('#a').bounding_box()['y']<400
+        assert p.locator('#bc').bounding_box()['y']<470
+        p.click('#viewTitles')
+        expect(p.locator('#records')).to_be_focused()
         fits()
         p.locator('#deck').screenshot(path=f'browser-checks/mix-{width}.png')
         p.click('[data-year="2019"]')
@@ -52,6 +56,7 @@ with sync_playwright() as pw:
         p.goto(url+'#day=2019-02-28')
         expect(p.locator('#calendar')).to_be_focused()
         expect(p.locator('#dayNumber')).to_have_text('14,317 records')
+        assert 0<p.locator('#dayNumber').bounding_box()['y']<490
         expect(p.locator('#dayWindow')).to_contain_text('43,288 records (40.7%)')
         expect(p.locator('#days button')).to_have_count(13)
         expect(p.locator('#days [aria-pressed=true]')).to_have_attribute('data-date','2019-02-28')
@@ -102,6 +107,7 @@ with sync_playwright() as pw:
         expect(p.locator('#dayNext')).to_be_disabled()
         p.click('#firstDay')
         expect(p.locator('#rankedDay')).to_have_value('2013-06-21')
+        assert 0<p.locator('#dayNumber').bounding_box()['y']<490
         expect(p.locator('#dayWindow')).to_contain_text('Jun 21, 2018')
         expect(p.locator('#dayPrev')).to_be_disabled()
         expect(p.locator('#showMix')).to_be_disabled()

@@ -6,6 +6,16 @@
 Time the Winamp download at 56 kbps. Pick ICQ from the shelf, then compare ICQ and Messenger in Skin Parade. A skin’s date tells you when the archive made it public, which can be years after its design.
 <!-- /coolcode:guide -->
 
+## Find a download
+
+Type a program, filename or subject to open the results. Press Enter or choose
+Find for an exact title or a single match. When several packages share a title,
+the default search offers the featured copy first and keeps the others in the list.
+Browse reopens the list, filters, random choice and CSV. Choosing a record keeps
+its archive date and estimated time beside the search. The speed, efficiency,
+package selector, share link, queue and optional metadata check stay on the page.
+Links to time and disk filters restore the selected filters in Browse.
+
 ## From downloads to desktop themes
 
 [Time Winamp at 56 kbps](https://coolcode.ca/sharewareshelf/#item=tucows_193563_Winamp&speed=56&eff=100)
