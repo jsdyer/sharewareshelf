@@ -35,7 +35,14 @@ with sync_playwright() as pl:
         assert page.inner_text('#time')=='10 min 53 s'
         page.screenshot(path=f'browser-checks/home-{width}.png',full_page=True)
         fits()
-        page.locator('#shortcuts button').first.click()
+        example=page.locator('#shortcuts button').first
+        assert 'Netscape' in example.inner_text()
+        assert example.locator('small').inner_text()=='1 h 26 s'
+        assert example.locator('small').bounding_box()['y']<315
+        page.select_option('#eff','80')
+        assert example.locator('small').inner_text()=='1 h 15 min 32 s'
+        page.select_option('#eff','100')
+        example.click()
         assert page.inner_text('#title')=='Netscape'
         assert page.inner_text('#time')=='1 h 26 s'
         page.fill('#q','Netscape')

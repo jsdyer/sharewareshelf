@@ -1,7 +1,7 @@
 import {mixes} from './skin-mixes.mjs'
 import {folderBrowser} from './folders.mjs'
 import {mixedPackages,diskBytes,boundaries,index,search,titleMatchesFirst,seconds,duration,originals,previews,queueTotals,distribution,coverage,byteLimit,exportTimes} from './model.mjs'
-const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-CA')
+const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat('en-CA').format
 const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n}
 const get=async key=>{const r=await fetch('./data/'+key+'.json');if(!r.ok)throw Error(key);return r.json()}
 const fail=e=>{$('error').textContent='This snapshot could not load. Try reloading the page.';$('title').textContent='Catalogue unavailable';console.error(e)}
@@ -114,6 +114,8 @@ function setup(cfg,d,supplement,folders){
   reset();browse('yes');$('q').focus({preventScroll:true})
  }
  const timed=records.filter(x=>x.file)
+ // Only titles with an alternate package can add a variant to a saved link.
+ const withVariants=timed.filter(r=>r.files.some(([name])=>name!==r.defaultName))
  const builtIn=new Set(timed.map(r=>r.id))
  $('showTimed').textContent='Browse '+fmt(timed.length)+' timed items ↑'
  $('coverage').textContent=d.edition+' · '+fmt(records.length)+' software items, including '+fmt(records.filter(x=>!x.date).length)+' without dates. Built-in times cover '+fmt(timed.reduce((n,r)=>n+r.files.length,0))+' files across '+fmt(timed.length)+' items.'
@@ -216,6 +218,14 @@ function setup(cfg,d,supplement,folders){
  const drawFolders=folderBrowser(folders,byId,cfg,params,d.edition)
  function dial(){
   drawFolders()
+  if(!$('shortcuts').hidden){
+   for(const button of $('shortcuts').children){
+    const r=byId.get(button.dataset.id)
+    const estimate=duration(seconds(r.file?.[1],+speed.value,+eff.value))
+    button.querySelector('small').textContent=estimate
+    button.setAttribute('aria-label','Try '+r.title+' · '+estimate+' at '+speed.value+' kbps, '+eff.value+'%')
+   }
+  }
   $('budgetSpeed').value=speed.value
   $('budgetEff').value=eff.value
   const key=speed.value+'-'+eff.value
@@ -281,10 +291,10 @@ function setup(cfg,d,supplement,folders){
    const info=el('small',r.year)
    if(r.file){
     info.append(' · '+r.file[0])
-    const size=el('small','Timed · '+fmt(r.file[1])+' B')
+    const bytes=fmt(r.file[1])
+    const size=el('small',($('sized').value?'Timed · ':'')+bytes+' B')
     size.className='size'
-    if(!$('sized').value)size.textContent=fmt(r.file[1])+' B'
-    b.title=r.file[0]+' · '+fmt(r.file[1])+' bytes'
+    b.title=r.file[0]+' · '+bytes+' bytes'
     b.append(name,time,info,size)
    }else b.append(name,time,info)
    if(cfg.featured.includes(r.id)){
@@ -303,7 +313,7 @@ function setup(cfg,d,supplement,folders){
  $('shortcuts').hidden=params.size>0
  $('shortcuts').replaceChildren(...featured.slice(1,3).map(r=>{
   const b=makeButton(r,true)
-  b.setAttribute('aria-label','Try '+r.title)
+  b.append(el('small',''))
   return b
  }))
  function paginate(){
@@ -331,7 +341,7 @@ function setup(cfg,d,supplement,folders){
   $('basis').textContent='One selected package per timed title. Search, year and subject change the chart. Coverage and sorting only affect the list. Each bar includes all shorter transfers. Shared settings include your search and filters. Live checks stay in this tab.'
   const link=new URLSearchParams({minutes,speed:rate,eff:e,edition:d.edition})
   for(const key of ['q','year','subject','sized'])if($(key).value)link.set(key,$(key).value)
-  for(const r of timed){
+  for(const r of withVariants){
    if(r.file[0]!==r.defaultName)link.append('variant',r.id+'/'+r.file[0])
   }
   wholeShelf(link)

@@ -179,6 +179,7 @@ details{margin-top:12px;font-size:14px}details label{margin-top:9px}
 /* A short route from the search field to a particular archived file. */
 #shortcuts{display:flex;flex-wrap:wrap;float:right;gap:.4rem;max-width:100%;margin:6px max(0px,100% - 750px) 0 0}
 #shortcuts button{font-size:.87rem;padding:.36rem .62rem;min-height:36px;background:#fff9ef}
+#shortcuts small{display:block;font:600 .75rem/1.35 var(--mono);color:var(--plum)}
 #shortcuts button:hover{background:var(--apricot)}
 #directory:has(#library[open]) #shortcuts{display:none}
 #directory{display:flow-root;margin:10px 0}
@@ -223,7 +224,7 @@ details{margin-top:12px;font-size:14px}details label{margin-top:9px}
 @media(max-width:460px){
  #shelf .estimate{max-width:8.75rem}
  #shelf .featured{font-size:.69rem}
- #shortcuts button{font-size:.8rem;padding:.32rem .42rem}
+ #shortcuts button{font-size:.8rem;padding:.23rem .39rem;max-width:6.2rem}
  #total{font-size:.79rem}
  #library:not([open])>summary{font-size:.8rem}
 }

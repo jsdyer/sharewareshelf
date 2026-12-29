@@ -8,7 +8,8 @@ Open Skin Parade to see which name appears in one more Winamp skin title, Britne
 
 ## Find a download
 
-Choose a featured shortcut or type a program, filename or subject. Results show
+The shortcuts show estimated times as soon as the catalogue loads. Choose one
+or type a program, filename or subject. Results show
 estimated times at the selected line speed and efficiency. Use the year and
 package name to tell apart copies with the same title. Press Enter or choose
 Find for an exact title or a single match. When several packages share a title,
