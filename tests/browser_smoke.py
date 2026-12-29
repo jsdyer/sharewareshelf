@@ -35,12 +35,26 @@ with sync_playwright() as pl:
         assert page.inner_text('#time')=='10 min 53 s'
         page.screenshot(path=f'browser-checks/home-{width}.png',full_page=True)
         fits()
+        page.locator('#shortcuts button').first.click()
+        assert page.inner_text('#title')=='Netscape'
+        assert page.inner_text('#time')=='1 h 26 s'
         page.fill('#q','Netscape')
         assert page.locator('#shelf button').first.get_attribute('data-id')=='tucows_193763_Netscape'
+        first=page.locator('#shelf button').first
+        assert 'NSSetup-Full.exe' in first.inner_text()
+        assert 'Featured' in first.inner_text()
+        assert first.locator('.estimate').inner_text()=='1 h 26 s'
+        assert '56 kbps' in page.inner_text('#result-rate')
+        assert first.locator('.estimate').bounding_box()['y']<410
+        assert 'NETSCAPE.ZIP' in page.locator('#shelf button').nth(1).inner_text()
+        assert page.is_hidden('#next')
+        fits()
         page.press('#q','Enter')
         assert page.inner_text('#title')=='Netscape'
         assert page.locator('#title').evaluate('el=>el===document.activeElement')
         assert page.locator('#shelf button').first.is_hidden()
+        assert 'NSSetup-Full.exe' in page.inner_text('#display')
+        assert page.locator('#link').bounding_box()['y'] < 780
         page.fill('#q','Winamp')
         page.click('#search')
         assert 'item=tucows_193563_Winamp' in page.get_attribute('#link','href')
@@ -119,6 +133,8 @@ with sync_playwright() as pl:
         page.click('#custom > summary')
         page.fill('#bytes','14400')
         assert page.inner_text('#time')=='8 s'
+        assert page.is_hidden('#filename')
+        assert '14,400 bytes' in page.inner_text('#bits')
         calls=[]
         def archive(route):
             calls.append(route.request.url)
@@ -155,6 +171,12 @@ with sync_playwright() as pl:
         page.click('#check')
         page.wait_for_function("document.querySelector('#notice').textContent.includes('Could not')")
         assert page.inner_text('#time')=='—' and page.is_enabled('#check')
+        fits()
+        page.goto('http://127.0.0.1:%d/#item=tucows_193763_Netscape&speed=56&eff=100&edition=2026-12-24'%server.server_port)
+        page.wait_for_function("document.getElementById('title').textContent==='Netscape'")
+        assert page.inner_text('#time')=='1 h 26 s'
+        assert 'NSSetup-Full.exe' in page.inner_text('#display')
+        assert page.is_hidden('#shortcuts') and page.is_visible('#record')
         fits()
         page.goto('http://127.0.0.1:%d/#minutes=5&speed=53.2&eff=90&edition=2026-12-24&sized=fit'%server.server_port)
         page.wait_for_function("document.querySelector('#sized').value==='fit'")

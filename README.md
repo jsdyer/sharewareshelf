@@ -8,11 +8,14 @@ Open Skin Parade to see which name appears in one more Winamp skin title, Britne
 
 ## Find a download
 
-Type a program, filename or subject to open the results. Press Enter or choose
+Choose a featured shortcut or type a program, filename or subject. Results show
+estimated times at the selected line speed and efficiency. Use the year and
+package name to tell apart copies with the same title. Press Enter or choose
 Find for an exact title or a single match. When several packages share a title,
 the default search offers the featured copy first and keeps the others in the list.
 Browse reopens the list, filters, random choice and CSV. Choosing a record keeps
-its archive date and estimated time beside the search. The speed, efficiency,
+its date, estimated time and filename together. Item & speed link keeps the
+selected record, edition, package and modem settings. The speed, efficiency,
 package selector, share link, queue and optional metadata check stay on the page.
 Links to time and disk filters restore the selected filters in Browse.
 

@@ -228,7 +228,8 @@ function setup(cfg,d,supplement,folders){
   $('time').textContent=duration(t)
   $('fileDisks').textContent=t?'On disk · '+media(bytes):''
   $('stub').hidden=own||!bytes||bytes>=1024
-  $('bits').textContent=t?fmt(bytes)+' bytes · '+fmt(+speed.value)+' kbps at '+eff.value+'%':own?'Enter 1 to 1 trillion whole bytes.':'Try your own size or choose a featured file.'
+  $('filename').hidden=own
+  $('bits').textContent=t?(own?fmt(bytes)+' bytes · ':'')+fmt(+speed.value)+' kbps at '+eff.value+'%':own?'Enter 1 to 1 trillion whole bytes.':'Try a custom size or another title.'
   const state=new URLSearchParams({item:selected.id,speed:speed.value,eff:eff.value,edition:d.edition})
   if(selected.files.length>1)state.set('file',selected.file[0])
   $('link').href='#'+state
@@ -263,6 +264,7 @@ function setup(cfg,d,supplement,folders){
   document.querySelectorAll('button[data-id]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.id===r.id)))
   dial()
   if(scroll){
+   $('shortcuts').hidden=true
    $('library').open=false
    $('title').focus({preventScroll:true})
    $('directory').scrollIntoView({block:'start'})
@@ -271,17 +273,45 @@ function setup(cfg,d,supplement,folders){
  function makeButton(r,brief){
   const b=el('button','');b.dataset.id=r.id;b.onclick=()=>select(r)
   if(brief)b.textContent=r.title
-  else b.append(el('span',r.title),el('small',r.year+(r.file?' · Timed · '+fmt(r.file[1])+' B · '+duration(seconds(r.file[1],+speed.value,+eff.value)):r.previews.length?' · Image only':' · No size')))
+  else{
+   const name=el('span',r.title)
+   const text=r.file?duration(seconds(r.file[1],+speed.value,+eff.value)):r.previews.length?'Image only':'No size'
+   const time=el('strong',text)
+   time.className='estimate'
+   const info=el('small',r.year)
+   if(r.file){
+    info.append(' · '+r.file[0])
+    const size=el('small','Timed · '+fmt(r.file[1])+' B')
+    size.className='size'
+    if(!$('sized').value)size.textContent=fmt(r.file[1])+' B'
+    b.title=r.file[0]+' · '+fmt(r.file[1])+' bytes'
+    b.append(name,time,info,size)
+   }else b.append(name,time,info)
+   if(cfg.featured.includes(r.id)){
+    const badge=el('span','Featured')
+    badge.className='featured'
+    name.append(badge)
+   }
+  }
   b.setAttribute('aria-pressed',String(r===selected))
   return b
  }
  $('title').tabIndex=-1
- $('picks').replaceChildren(...cfg.featured.map(id=>byId.get(id)).filter(Boolean).map(r=>makeButton(r,true)))
+ const featured=cfg.featured.map(id=>byId.get(id)).filter(Boolean)
+ $('picks').replaceChildren(...featured.map(r=>makeButton(r,true)))
+ // Only the initial example needs shortcuts. A saved record already has a selection.
+ $('shortcuts').hidden=params.size>0
+ $('shortcuts').replaceChildren(...featured.slice(1,3).map(r=>{
+  const b=makeButton(r,true)
+  b.setAttribute('aria-label','Try '+r.title)
+  return b
+ }))
  function paginate(){
   $('shelf').replaceChildren(...matches.slice(offset,offset+size).map(r=>makeButton(r,false)))
   $('shelf').scrollTop=0
   if(!matches.length)$('shelf').append(el('p','No matches in this Tucows snapshot. Try a shorter name or clear filters.'))
   $('prev').disabled=!offset;$('next').disabled=offset+size>=matches.length
+  $('page').parentNode.hidden=matches.length<=size
   $('random').disabled=!matches.length
   $('csv').disabled=!matches.some(r=>r.file)
   $('page').textContent=matches.length?fmt(offset+1)+'–'+fmt(Math.min(matches.length,offset+size)):'0'
@@ -325,6 +355,7 @@ function setup(cfg,d,supplement,folders){
   matches=mode==='split'?mixed:diskMode?coverage(group,mode==='disk'?'fit':'long',capacity):!limit&&['fit','long'].includes(mode)?[]:coverage(group,mode,limit)
   if(!mode)matches=titleMatchesFirst(matches,$('q').value,cfg.featured)
   const count=matches.length===records.length?fmt(records.length):fmt(matches.length)+' of '+fmt(records.length)
+  $('result-rate').textContent=fmt(rate)+' kbps · '+e+'%'
   $('total').textContent=count+' items'+(['fit','long'].includes(mode)&&limit?' · '+(mode==='fit'?'up to ':'over ')+minutes+' min at '+fmt(rate)+' kbps · '+e+'%':'')
   if(mode==='split')$('total').textContent+=' · select a title to switch files at the '+fmt(capacity)+'-byte limit'
   else if(diskMode)$('total').textContent+=' · '+(mode==='disk'?'up to ':'over ')+fmt(capacity)+' bytes'
@@ -342,7 +373,7 @@ function setup(cfg,d,supplement,folders){
  $('reset').onclick=()=>{reset();$('q').focus()}
  for(const id of ['subject','year'])$(id).oninput=filter
  $('sized').oninput=apply
- $('q').oninput=()=>{filter();$('library').open=true}
+ $('q').oninput=()=>{filter();$('library').open=true; $('shortcuts').hidden=true}
  $('find').onsubmit=e=>{
   e.preventDefault()
   const q=$('q').value.trim().toLowerCase()

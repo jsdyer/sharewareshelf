@@ -8,7 +8,7 @@
 <title>Search the Tucows software archive and estimate dial-up download times · CoolCode</title>
 <meta name="description" content="{{DESCRIPTION}}">
 <link rel="stylesheet" href="./style.css">
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=2"></script>
 {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -17,46 +17,50 @@
 <h1>How long on <i>dial-up?</i></h1>
 <div id="directory">
 <form id="find" role="search">
-<label>Program or subject<input type="search" id="q" maxlength="160" autocomplete="off" placeholder="Try Winamp or solitaire" disabled></label>
+<label>Program or subject<input type="search" id="q" enterkeyhint="search" aria-controls="shelf" maxlength="160" autocomplete="off" placeholder="Try Winamp or solitaire" disabled></label>
 <button id="search" disabled>Find</button>
 </form>
 <p id="error" role="alert"></p>
+<div id="shortcuts" role="group" aria-label="Try a featured program"></div>
 <details id="library">
 <summary>Browse <span id="total" role="status"></span></summary>
-<div class="row">
+<div class="row" id="search-tools">
 <details id="refine">
 <summary>Filters</summary>
 <div id="filters"><label>Item date<select id="year"></select></label><label>Subject<select id="subject"></select></label><label>Coverage<select id="sized"><option value="">All records</option><option value="fit">Within time limit</option><option value="long">Over time limit</option><option value="disk">Fits on disk</option><option value="overdisk">Too big for disk</option><option value="split">Depends on package</option><option value="preview">Image only</option><option value="missing">No file size</option><option value="yes">Timed · A to Z</option><option value="large">Timed · largest first</option><option value="small">Timed · smallest first</option></select></label></div>
 </details>
 <button id="reset">Clear filters</button>
-<button id="random" disabled>Surprise me</button>
+<span id="result-rate"></span>
 </div>
 <div id="shelf"></div>
 <div class="row"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
-<button id="csv">Save timed results · CSV ↓</button>
+<div class="row" id="list-actions"><button id="random" disabled>Surprise me</button><button id="csv">Save timed results · CSV ↓</button></div>
 </details>
 </div>
 <section id="machine">
 <article>
-<div class="bar">01 &nbsp; Download time <span aria-hidden="true">− □ ×</span></div>
+<div class="bar">01 &nbsp; Selected file <span aria-hidden="true">− □ ×</span></div>
 <div class="pad">
 <div class="disk" aria-hidden="true"><div></div></div>
-<h2 id="title">Reading catalogue…</h2><div id="date"></div><div id="snapshot"></div>
-<div id="display" aria-live="polite"><span id="type"></span><strong id="time">—</strong><small id="bits"></small><small id="fileDisks"></small></div>
+<h2 id="title">Reading catalogue…</h2><div id="date"></div>
+<div id="display" aria-live="polite"><span id="type"></span><strong id="time">—</strong><small id="bits"></small><div id="filename"></div></div>
 <p id="stub" hidden>This file is under 1 KiB. It could be a stub or incomplete. The time covers only the archived bytes.</p>
-<div class="row"><label>Speed in kbps<select id="speed"></select></label><label>Line efficiency<select id="eff"><option value="100">100% · ideal</option><option value="90">90%</option><option value="80">80%</option><option value="65">65%</option></select></label></div>
+<div class="row"><label>Modem · kbps<select id="speed"></select></label><label>Line efficiency<select id="eff"><option value="100">100% · ideal</option><option value="90">90%</option><option value="80">80%</option><option value="65">65%</option></select></label></div>
 <label id="variants" hidden>Original package<select id="variant"></select></label>
-<button id="enqueue">+ Add file to queue</button>
+<div class="row" id="item-actions"><button id="enqueue">+ Add file to queue</button><a id="link">Item &amp; speed link</a></div>
 <details id="custom"><summary>Try a file size of your own</summary>
 <label>File size in bytes<input type="number" min="1" max="1000000000000" step="1" id="bytes" placeholder="e.g. 1440000"></label>
 <p>Clear the field to return to the selected item. Custom sizes stay off shared links.</p></details>
-<div id="filename"></div><p id="handy" hidden>The archive labels this ZIP a screenshot. Its <a href="https://archive.org/download/tucows_34374_HandyShopper/handyshopper.zip/" rel="noreferrer">contents list</a> shows HandyShop2.prc and two text files. The timer uses the size of the ZIP.</p><div id="previewFiles" hidden></div>
+<p id="handy" hidden>The archive labels this ZIP a screenshot. Its <a href="https://archive.org/download/tucows_34374_HandyShopper/handyshopper.zip/" rel="noreferrer">contents list</a> shows HandyShop2.prc and two text files. The timer uses the size of the ZIP.</p><div id="previewFiles" hidden></div>
 <div id="lookup"><button id="check">Check file sizes at Internet Archive</button>
 <p id="explain">Sends this item ID to archive.org. Your search stays here. Only file metadata is requested.</p></div>
 <p id="notice" role="status"></p>
-<a id="link">Link to this item and speed</a>
+<small id="fileDisks"></small>
 <a hidden id="skinMix"></a>
 <a id="childLink" hidden>Inspect nested folders ↓</a>
+<p id="sourceNote">Simulation only. No downloads. Archived software may be unsafe to run.</p>
+<div class="row" id="archive-links"><a id="record">Archive item ↗</a><a id="meta">File metadata ↗</a></div>
+<small id="snapshot"></small>
 </div></article>
 <article>
 <div class="bar">02 &nbsp; Compare speeds · kbps <span aria-hidden="true">− □ ×</span></div>
@@ -64,8 +68,8 @@
 <div id="rates"></div>
 <p id="method">Choose any speed bar to recalculate. Estimates assume a steady transfer with no compression or setup time. Some files are small installers that fetched more data later.</p>
 <div id="tags"></div>
-<p id="sourceNote">Simulation only. Nothing downloads here. Archived programs may be unsafe to run.</p>
-<div class="row"><a id="record">Archive item ↗</a><a id="meta">File metadata ↗</a></div>
+
+
 </div></article></section>
 <div id="picks"></div>
 <div class="row" id="jumpRow"><button id="showTimed">Browse timed items ↑</button><a href="#budget" id="goBudget">Try a five-minute call ↓</a><a href="#floppy" id="goDisk">Try a floppy disk ↓</a><a href="#marathon" id="goAll">Time the whole shelf ↓</a><a href="#batch" id="goQueue">Open download queue ↓</a></div>
@@ -86,7 +90,7 @@
 <p>Try a time limit for one download. Change the speed or the shelf filters to see how many titles would fit.</p>
 <div id="compare">
 <div class="call">
-<div class="row"><label>Minutes on the line<input id="minutes" type="number" min="1" max="1440" step="1" value="5"></label><label>Speed in kbps<select id="budgetSpeed"></select></label><label>Efficiency<select id="budgetEff"></select></label></div>
+<div class="row"><label>Minutes on the line<input id="minutes" type="number" min="1" max="1440" step="1" value="5"></label><label>Modem · kbps<select id="budgetSpeed"></select></label><label>Efficiency<select id="budgetEff"></select></label></div>
 <div id="readout" aria-live="polite"><strong id="fitCount">…</strong><span id="fraction"></span><div id="meter" aria-hidden="true"><i></i></div><small id="limit"></small></div>
 <div class="row"><button id="fits">Show what fits ↓</button><button id="long">Show longer downloads ↓</button></div>
 </div>
