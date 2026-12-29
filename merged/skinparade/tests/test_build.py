@@ -7,6 +7,7 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
+from lead import opening
 
 
 class BuildTests(unittest.TestCase):
@@ -114,6 +115,18 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn("tool-metrics.js", text)
         self.assertIn('referrerpolicy="no-referrer"', (out / "index.html").read_text())
         self.assertNotIn("tool-finder.js", (out.parent / "index.html").read_text())
+
+    def test_first_comparison_is_generated_without_javascript(self):
+        build(self.root)
+        page = (self.root / "dist/index.html").read_text()
+        self.assertIn('id="mix-answer">Britney leads by 1<', page)
+        self.assertIn('id="ac">109<', page)
+        self.assertIn('id="bc">108<', page)
+        self.assertNotIn('%%mix-', page)
+        data = dict(rows=[['a', 'Café', '2001-05-01'], ['b', 'Cafe_Queen', '2002-01-01']], edition='2002-01-01')
+        first = opening(data, ['Queen', 'Cafe'])
+        self.assertEqual(first['mix-title'], 'Cafe leads by 1')
+        self.assertEqual(json.loads(first['mix-data'])['bins'][1], dict(year='2002',a=1,b=1))
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")

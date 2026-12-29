@@ -3,7 +3,7 @@
 [Search the Tucows collection](https://coolcode.ca/sharewareshelf/) · [Original data edition](web/data/2026-12-24.json) · [Named file sizes](web/data/files-2026-12-24.json)
 
 <!-- coolcode:guide -->
-Time the Winamp download at 56 kbps. Pick ICQ from the shelf, then compare ICQ and Messenger in Skin Parade. A skin’s date tells you when the archive made it public, which can be years after its design.
+Open Skin Parade to see which name appears in one more Winamp skin title, Britney or Christina. Try 2019, then 2024 to watch the lead change. Years show when the Internet Archive made each record public. Time Winamp at 56 kbps or try ICQ on the Tucows shelf.
 <!-- /coolcode:guide -->
 
 ## Find a download
@@ -15,6 +15,10 @@ Browse reopens the list, filters, random choice and CSV. Choosing a record keeps
 its archive date and estimated time beside the search. The speed, efficiency,
 package selector, share link, queue and optional metadata check stay on the page.
 Links to time and disk filters restore the selected filters in Browse.
+
+## One title apart
+
+[Compare Britney and Christina](https://coolcode.ca/sharewareshelf/skinparade/) across the Internet Archive's Winamp collection. The names match 109 and 108 records in the December 24, 2026 index. In [2019](https://coolcode.ca/sharewareshelf/skinparade/#a=Britney&b=Christina&year=2019), Christina led 79 to 24. In [2024](https://coolcode.ca/sharewareshelf/skinparade/#a=Britney&b=Christina&year=2024), Britney led 41 to 9. These are title matches. Archive batches can affect any year's count, and a name alone cannot identify a person or measure popularity.
 
 ## From downloads to desktop themes
 

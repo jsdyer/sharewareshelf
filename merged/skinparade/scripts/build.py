@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from navigation import finish_navigation
+from lead import render_opening
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,8 +134,10 @@ def build(root=ROOT):
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        dates = json.loads((stage / "data/skins.json").read_text(encoding="utf-8"))["range"]
-        index.write_text(render_page(page, tool, "./", dates), encoding="utf-8")
+        archive = json.loads((stage / "data/skins.json").read_text(encoding="utf-8"))
+        settings = json.loads((stage / "data/settings.json").read_text(encoding="utf-8"))
+        page = render_opening(page, archive, settings["opening"])
+        index.write_text(render_page(page, tool, "./", archive["range"]), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():

@@ -1,3 +1,4 @@
+import {reading} from './lead.mjs?v=names'
 import {mountCalendar} from './calendar.mjs'
 import {archive,catalogue,compare,csv,filter,read,shuffle} from './model.mjs'
 const $=id=>document.getElementById(id)
@@ -14,12 +15,57 @@ function button(text,fn,cls=''){
  b.onclick=fn
  return b
 }
+const opening=JSON.parse($('mix').dataset.example)
+const featured=[opening.a,opening.b]
+function showMix(state,results,change){
+ const {left,right,title,next}=reading(state,results)
+ $('mix').hidden=false
+ $('mix-period').textContent='Internet Archive · '+(state.year||'All years')
+ $('mix-answer').textContent=title
+ for(const [key,count] of [['a',left],['b',right]]){
+  $('mix-'+key).textContent=state[key]||'—'
+  $(key+'c').textContent=num(count)
+  $('bar-'+key).style.width=100*count/Math.max(1,left,right)+'%'
+ }
+ const flip=$('mix-flip')
+ flip.hidden=next===undefined
+ flip.textContent=next?'Try '+next+' →':'All years →'
+ flip.onclick=()=>change(next)
+}
+// Keep the opening result usable while the 106,000+ title index is in flight.
+// A shared search or calendar day must never inherit the featured verdict.
+function preview(){
+ const params=new URLSearchParams(location.hash.slice(1))
+ if(location.hash&&(params.get('a')!==opening.a||params.get('b')!==opening.b||params.has('day'))){
+  $('mix').hidden=true
+  $('a').value=params.get('a')??''
+  $('b').value=params.get('b')??''
+  $('share').href=location.hash
+  return
+ }
+ function display(year){
+  showMix({...opening,year},opening,next=>{
+   const p=new URLSearchParams({a:opening.a,b:opening.b})
+   if(next)p.set('year',next)
+   $('share').href='#'+p
+   history.replaceState(null,'','#'+p)
+   display(next)
+  })
+ }
+ if(location.hash)$('share').href=location.hash
+ display(params.get('year')||'')
+}
 async function start(){
- const res=await fetch('./data/skins.json')
- if(!res.ok)throw Error('Index unavailable')
- const {edition,rows,palettes}=await res.json(),items=catalogue(rows)
+ preview()
+ // A visitor may start typing while the index downloads.
+ const draft=new Map()
+ const remember=e=>draft.set(e.target,e.target.value)
+ $('compare').addEventListener('input',remember)
+ const [res,prefs]=await Promise.all([fetch('./data/skins.json'),fetch('./data/settings.json?v=names')])
+ if(!res.ok||!prefs.ok)throw Error('Index unavailable')
+ const [{edition,rows,palettes},settings]=await Promise.all([res.json(),prefs.json()])
+ const items=catalogue(rows)
  const years=new Set(rows.map(r=>r[2].slice(0,4)))
- const settings=await (await fetch('./data/settings.json')).json()
  const {mixes:sets,playlistLimit:limit,pageSize:step,sample:initial}=settings
  $('limit').textContent=num(limit)
  $('size').textContent=num(items.length)+' '
@@ -94,6 +140,11 @@ async function start(){
   updateURL()
  }
  function highlight(){
+  showMix(state,results,year=>{
+   state.year=year
+   state.side='all'
+   highlight()
+  })
   for(const bar of $('chart').children)bar.setAttribute('aria-pressed',bar.dataset.year===state.year)
   const bin=results.bins.find(r=>r.year===state.year)
   $('caption').textContent=bin?bin.year+' · A '+num(bin.a)+' / B '+num(bin.b)+' · '+num(bin.total)+' entries archived':'Select a year to see its records below.'
@@ -105,10 +156,8 @@ async function start(){
   $('b').value=state.b
   results=compare(items,state.a,state.b)
   calendar.mix(state,results.hits)
-  const {A,B,both,bins}=results
-  $('ac').textContent=num(A)
-  $('bc').textContent=num(B)
-  $('status').textContent=results.hits.length?num(results.hits.length)+' unique records · '+num(both)+' in both':'No matches. Try a shorter word or pick a pair below.'
+  const {both,bins}=results
+  $('status').textContent=results.hits.length?'All years · '+num(results.hits.length)+' unique records · '+num(both)+' in both':'No matches. Try a shorter word or pick a pair below.'
   const max=Math.max(1,...bins.flatMap(y=>[y.a,y.b]))
   $('chart').replaceChildren(...bins.map(bin=>{
    const b=button('',()=>{state.year=state.year===bin.year?'':bin.year;highlight()},'column')
@@ -150,7 +199,7 @@ async function start(){
   }))
   $('pigment').textContent='Top colour '+$('paint').firstChild.title
  }
- for(const [a,b] of sets){
+ for(const [a,b] of [featured,...sets]){
   const preset=button(a+' / '+b,()=>{state={a,b,year:'',side:'all'};draw()})
   preset.dataset.a=a
   preset.dataset.b=b
@@ -164,11 +213,13 @@ async function start(){
  for(const row of samples)$('sample').add(new Option(row.name,row.id))
  $('sample').value=initial
  $('sample').onchange=sample
+ $('compare').querySelector('button').disabled=false
  $('compare').onsubmit=e=>{
   e.preventDefault()
   state={a:$('a').value.trim(),b:$('b').value.trim(),year:'',side:'all'}
   draw()
  }
+ $('viewTitles').disabled=false
  $('viewTitles').onclick=()=>{
   $('records').focus({preventScroll:true})
   $('records').scrollIntoView({block:'start'})
@@ -199,15 +250,17 @@ async function start(){
  const hash=()=>{
   const params=new URLSearchParams(location.hash.slice(1))
   if(state&&!params.has('a')&&!params.has('day'))return
-  state=read(location.hash,years,sets[0])
-  routing=params.has('day')
+  state=read(location.hash,years,location.hash?sets[0]:featured)
+  routing=params.has('day')||!location.hash
   draw()
-  if(routing)calendar.open(params.get('day'))
+  if(params.has('day'))calendar.open(params.get('day'))
   routing=false
  }
  addEventListener('hashchange',hash)
  sample()
  renderPlaylist()
  hash()
+ $('compare').removeEventListener('input',remember)
+ for(const [field,value] of draft)field.value=value
 }
 start().catch(e=>{$('status').textContent='Could not open this edition. Reload to try again.';console.error(e)})

@@ -7,23 +7,36 @@
 <meta name="referrer" content="no-referrer">
 <title>Search Winamp skins by title and compare archive collections · CoolCode</title>
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./lead.css?v=names">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<script type="module" src="./app.mjs"></script>
+<script type="module" src="./app.mjs?v=names"></script>
 {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <nav class="section-tabs" aria-label="Shareware Shelf sections"><a id="toHost" href="../">Tucows downloads</a><span aria-current="page">Winamp skins</span></nav>
 <main>
-<div class="mast"><h1>Compare Winamp skins</h1><div class="badge"><span id="size">106,369 </span><small>entries · <span id="capture"></span></small></div></div>
+<div class="mast"><h1>Winamp skin titles</h1><div class="badge"><span id="size">%%mix-count%% </span><small>entries · <span id="capture">%%mix-edition%%</span></small></div></div>
 <section id="deck" aria-label="Compare Winamp titles">
-<div class="bar"><b>{{TITLE}}</b><a href="#a=Team+Fortress&amp;b=Half+Life" id="share">Share this mix ↗</a></div>
+<div class="bar"><b>{{TITLE}}</b><a href="%%mix-link%%" id="share">Share this mix ↗</a></div>
+<div id="mix" data-example="%%mix-data%%">
+<div id="mix-live" aria-live="polite" aria-atomic="true">
+<p id="mix-period">Internet Archive · All years</p>
+<h2 id="mix-answer">%%mix-title%%</h2>
+<div class="meter left"><b id="mix-a">%%mix-a%%</b><div><i id="bar-a" style="width:%%mix-a-width%%"></i></div><strong id="ac">%%mix-ac%%</strong></div>
+<div class="meter right"><b id="mix-b">%%mix-b%%</b><div><i id="bar-b" style="width:%%mix-b-width%%"></i></div><strong id="bc">%%mix-bc%%</strong></div>
+</div>
+<div class="mix-controls">
+<button id="mix-flip" type="button" aria-controls="mix-live" data-coolcode-action hidden></button>
+<p>Each bar counts records with that text in the title. Years show when records went public.</p>
+</div>
+</div>
 <form id="compare">
-<label class="left"><span>Title A · matches</span><input id="a" type="search" placeholder="Word or phrase" value="Team Fortress" maxlength="70" autocomplete="off"><output id="ac" for="a"></output></label>
-<label class="right"><span>Title B · matches</span><input id="b" type="search" placeholder="Word or phrase" value="Half Life" maxlength="70" autocomplete="off"><output id="bc" for="b"></output></label>
-<button>Compare ▶</button>
+<label class="left"><span>Search A</span><input id="a" type="search" placeholder="Word or phrase" value="%%mix-a%%" maxlength="70" autocomplete="off"></label>
+<label class="right"><span>Search B</span><input id="b" type="search" placeholder="Word or phrase" value="%%mix-b%%" maxlength="70" autocomplete="off"></label>
+<button disabled>Compare ▶</button>
 </form>
 <div class="screen">
-<div class="spread"><span id="status" role="status">Opening archive…</span><button id="viewTitles">See titles ↓</button></div>
+<div class="spread"><span id="status" role="status">Loading searchable titles…</span><button id="viewTitles" disabled>See titles ↓</button></div>
 <h2>Matches by archive year</h2>
 <div id="chart"></div>
 <div class="spread"><span id="caption">Pick a year to filter the results.</span><button id="reset">All years</button></div>

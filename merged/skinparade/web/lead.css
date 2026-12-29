@@ -1,0 +1,41 @@
+.mast{padding-top:.6rem}
+.mast h1{font-size:clamp(1.65rem,4vw,2.4rem)}
+.mast .badge{font-size:1rem}
+.mast .badge small{font-size:.85rem;display:inline}
+#deck>.bar{padding:.55rem clamp(.8rem,2vw,1.5rem)}
+#mix{
+ display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:1.6rem;
+ align-items:center;padding:1.25rem;margin:1rem 1.5rem 0;
+ background:linear-gradient(160deg,#101929,#090a17);
+ border-radius:.65rem;border:2px solid #100f20;box-shadow:0 1px #918cb8
+}
+#mix[hidden]{display:none}
+#mix-period{font:700 .83rem/1.4 var(--mono);color:#cec4ff}
+#mix-answer{font-size:clamp(1.5rem,3vw,2.4rem);line-height:1.14;margin:.25rem 0 .8rem;overflow-wrap:anywhere}
+.meter{display:grid;align-items:center;gap:.6rem;grid-template-columns:minmax(5.2em,25%) minmax(0,1fr) 4ch;font-variant-numeric:tabular-nums}
+.meter b{overflow-wrap:anywhere;line-height:1.2}
+.meter strong{justify-self:end;font:700 1.16em/1.35 var(--mono)}
+.meter+.meter{margin-top:.4rem}
+.meter div{height:1rem;background:#292944}
+.meter i{display:block;height:100%;background:currentColor;mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}
+.mix-controls p{color:#d3d6ed;font-size:.92rem;line-height:1.4;margin-top:.6rem}
+#mix-flip{color:var(--ink);background:var(--lime);font-size:1rem;min-height:44px;width:100%}
+#mix-flip:hover{background:white}
+#compare label{grid-template-columns:minmax(0,1fr);gap:.2rem}
+#compare input{grid-column:1}
+@media(max-width:680px){
+ #mix{grid-template-columns:minmax(0,1fr);gap:.7rem;margin:.6rem .55rem 0;padding:.75rem}
+ #mix-period{font-size:.78rem}
+ .mix-controls p{font-size:.83rem}
+ #compare{grid-template-columns:repeat(2,minmax(0,1fr));padding:.8rem}
+ #compare input{padding:.4rem;font-size:1rem;min-width:0}
+ .meter{gap:.45rem;grid-template-columns:5.2em minmax(0,1fr) 3.4rem;font-size:.94rem}
+ #deck>.bar{font-size:.76rem;letter-spacing:.04em}
+ .bar b:before{margin-right:5px}
+ .mast{gap:.25rem}
+ .mast .badge,.mast .badge small{font-size:.8rem}
+}
+@media print{
+ #mix{print-color-adjust:exact}
+ #mix-flip{display:none}
+}

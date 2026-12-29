@@ -11,6 +11,20 @@ url='http://127.0.0.1:%s/'%server.server_port
 Path('browser-checks').mkdir(exist_ok=True)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+    # The opening result and year control must work without the large catalogue.
+    preview=browser.new_page(viewport={'width':320,'height':740})
+    parked=[]
+    preview.route('**/data/skins.json',lambda route:parked.append(route))
+    preview.goto(url)
+    expect(preview.locator('#compare button')).to_be_disabled()
+    preview.click('#mix-flip')
+    expect(preview.locator('#mix-answer')).to_have_text('Christina leads by 55')
+    preview.fill('#a','Netscape')
+    parked[0].continue_()
+    expect(preview.locator('#compare button')).to_be_enabled()
+    expect(preview.locator('#a')).to_have_value('Netscape')
+    expect(preview.locator('#mix-answer')).to_have_text('Christina leads by 55')
+    preview.close()
     for width in [1280,821,390,320]:
         p=browser.new_page(viewport={'width':width,'height':900},accept_downloads=True,locale='en-CA')
         p.set_default_timeout(15000)
@@ -19,10 +33,31 @@ with sync_playwright() as pw:
         p.goto(url)
         def fits():
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
+        answer,flip=p.locator('#mix-answer'),p.locator('#mix-flip')
+        expect(answer).to_have_text('Britney leads by 1')
+        expect(p.locator('#ac')).to_have_text('109')
+        expect(p.locator('#bc')).to_have_text('108')
+        expect(flip).to_be_in_viewport(ratio=1)
+        assert answer.bounding_box()['y']<400
+        assert p.locator('#a').bounding_box()['y']<575
+        flip.click()
+        expect(answer).to_have_text('Christina leads by 55')
+        expect(p.locator('#ac')).to_have_text('24')
+        expect(p.locator('#bc')).to_have_text('79')
+        expect(p.locator('#compare button')).to_be_enabled()
+        expect(p.locator('#total')).to_contain_text('2019')
+        flip.press("Enter")
+        expect(answer).to_have_text('Britney leads by 32')
+        assert 'year=2024' in p.get_attribute('#share','href')
+        p.reload()
+        expect(p.locator('#compare button')).to_be_enabled()
+        expect(answer).to_have_text('Britney leads by 32')
+        flip.click()
+        expect(answer).to_have_text('Britney leads by 1')
+        assert 'year=' not in p.get_attribute('#share','href')
+        p.click('[data-a="Team Fortress"]')
         expect(p.locator('#ac')).to_have_text('5')
         expect(p.locator('#bc')).to_have_text('44')
-        assert p.locator('#a').bounding_box()['y']<400
-        assert p.locator('#bc').bounding_box()['y']<470
         p.click('#viewTitles')
         expect(p.locator('#records')).to_be_focused()
         fits()
@@ -49,6 +84,8 @@ with sync_playwright() as pw:
         p.fill('#b','')
         p.click('#compare button')
         expect(p.locator('#total')).to_contain_text('0 records')
+        expect(answer).to_have_text('No title matches')
+        expect(flip).to_be_hidden()
         p.goto(url+'#a=Netscape&b=Linux')
         expect(p.locator('#ac')).to_have_text('23')
         expect(p.locator('#bc')).to_have_text('15')

@@ -6,6 +6,12 @@
 Open the archive calendar at February 28, 2019. That day alone accounts for 14,317 Winamp records. Choose Mix matches to see the two Team Fortress and six Half Life titles among them. Add Team Fortress Classic to your playlist, then save the CSV to keep its archive link.
 <!-- /coolcode:guide -->
 
+## The opening comparison
+
+The first view compares [Britney and Christina](https://coolcode.ca/sharewareshelf/skinparade/) across the index. Its bars show record counts, scaled to the larger of the two. Select the year shortcut to move to each term’s largest lead, then return to all years. The same control works with edited searches. When only one term leads, the shortcut offers just that year. Ties fall back to the busiest matching year. Year selection filters the titles below and updates the shareable mix. A title can match both terms. The publication year reflects archive activity, and a title match need not refer to a specific person.
+
+The build computes the opening counts directly from the local index. The two terms in `opening` in [settings.json](web/data/settings.json) should be single ASCII words. Search, year controls and the calendar accept normal multiword queries after loading. The first pair in `mixes` remains the default for older calendar bookmarks with no terms, including [February 28, 2019](https://coolcode.ca/sharewareshelf/skinparade/#day=2019-02-28).
+
 ## Compare titles
 
 Edit the two title searches at the top and press Enter or choose Compare.
